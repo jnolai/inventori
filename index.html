@@ -1,607 +1,534 @@
 <!DOCTYPE html>
-<html lang="ms">
+<html lang="ms" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UMKB Smart Inventory — DBKL</title>
   <style>
     :root {
-      --rail-bg: #243242;
-      --mint: #45c4b0;
-      --mint-deep: #2ea996;
-      --lavender: #9b8df5;
-      --lavender-soft: #eeeaff;
-      --canvas: #f5f7fb;
+      --rail: #235266;
+      --rail-dark: #193c4b;
+      --bg: #d9eaf1;
+      --panel: #eef5f8;
       --card: #ffffff;
-      --border: #e7ebf3;
-      --text: #273244;
-      --muted: #7c8a9e;
-      --ok: #16a34a;
+      --border: #d4e2e8;
+      --text: #1b2d38;
+      --muted: #5d7482;
+      --accent: #235266;
+      --mint: #2ea996;
       --warn: #d97706;
       --err: #dc2626;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-theme="dark"] {
+      --rail: #102530;
+      --rail-dark: #0a1921;
+      --bg: #0f1d24;
+      --panel: #162933;
+      --card: #1d3440;
+      --border: #2a4757;
+      --text: #ecf5f8;
+      --muted: #93b0be;
+      --accent: #45c4b0;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
-      background: #e9eef6;
+      background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 18px;
+      padding: 16px;
       display: flex;
       justify-content: center;
-      -webkit-font-smoothing: antialiased;
+      transition: background 0.25s ease, color 0.25s ease;
     }
 
-    .app-shell {
+    .shell {
       width: 100%;
-      max-width: 1320px;
-      background: var(--canvas);
-      border-radius: 14px;
+      max-width: 1360px;
+      background: var(--panel);
+      border-radius: 18px;
       overflow: hidden;
       display: flex;
-      min-height: calc(100vh - 36px);
-      box-shadow: 0 22px 60px rgba(36, 50, 66, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 24px 60px rgba(17, 42, 54, 0.16);
+      border: 1px solid var(--border);
     }
 
-    /* Left Icon Rail */
+    /* Sidebar */
     aside {
-      width: 78px;
-      background: var(--rail-bg);
+      width: 228px;
+      background: linear-gradient(180deg, var(--rail) 0%, var(--rail-dark) 100%);
+      color: #e2eef3;
       display: flex;
       flex-direction: column;
       flex-shrink: 0;
+      padding: 22px 0 18px;
     }
 
-    .rail-brand {
-      height: 68px;
-      background: var(--mint);
+    .profile {
+      text-align: center;
+      padding: 0 16px 22px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      margin: 0 auto 10px;
+      background: linear-gradient(135deg, #45c4b0, #8ad6cb);
+      color: #0b262c;
+      font-weight: 800;
+      font-size: 1.4rem;
       display: grid;
       place-items: center;
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 1.15rem;
-      letter-spacing: 0.5px;
-      box-shadow: 0 4px 14px rgba(69, 196, 176, 0.35);
+      border: 3px solid rgba(255, 255, 255, 0.35);
     }
+    .profile strong { display: block; font-size: 0.95rem; }
+    .profile small { display: block; font-size: 0.72rem; opacity: 0.78; margin-top: 2px; }
 
-    .rail-nav {
-      display: flex;
-      flex-direction: column;
-      padding-top: 8px;
-      flex: 1;
-    }
-
-    .rail-btn {
+    .nav { display: flex; flex-direction: column; gap: 4px; margin-top: 14px; flex: 1; }
+    .nav-btn {
       position: relative;
-      height: 76px;
       border: 0;
       background: transparent;
-      color: #8f9fb3;
+      color: #d8e7ed;
+      padding: 12px 18px;
+      text-align: left;
+      font-size: 0.88rem;
+      font-weight: 600;
       cursor: pointer;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 6px;
-      font-size: 0.68rem;
-      font-weight: 600;
-      transition: color 0.2s ease, background 0.2s ease;
+      justify-content: space-between;
+      transition: background 0.18s ease, color 0.18s ease;
     }
-    .rail-btn:hover { color: #e2e8f0; background: rgba(255, 255, 255, 0.04); }
-    .rail-btn.active {
-      color: #ffffff;
-      background: rgba(255, 255, 255, 0.08);
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.08); }
+    .nav-btn.active {
+      background: var(--panel);
+      color: var(--text);
+      border-radius: 24px 0 0 24px;
+      margin-left: 12px;
+      padding-left: 18px;
+      font-weight: 700;
     }
-    .rail-btn.active::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 14px;
-      bottom: 14px;
-      width: 3.5px;
-      border-radius: 0 4px 4px 0;
-      background: var(--mint);
+    .nav-badge {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.15);
+      font-variant-numeric: tabular-nums;
     }
-    .rail-icon {
-      width: 24px;
-      height: 24px;
-      border-radius: 7px;
-      display: grid;
-      place-items: center;
-      font-size: 0.85rem;
-      font-weight: 800;
-      background: rgba(255, 255, 255, 0.08);
-    }
-    .rail-btn.active .rail-icon {
-      background: var(--lavender);
-      color: #ffffff;
+    .nav-btn.active .nav-badge {
+      background: var(--accent);
+      color: #fff;
     }
 
     .rail-foot {
-      padding: 12px 6px 16px;
-      text-align: center;
-      font-size: 0.64rem;
-      color: #7d8ea3;
-      line-height: 1.4;
+      padding: 14px 18px 0;
+      font-size: 0.74rem;
+      opacity: 0.78;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
     }
 
-    /* Main Workspace */
-    .workspace {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-    }
+    /* Main */
+    .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 
-    /* Top Day/Category Strip */
-    .top-strip {
-      height: 68px;
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
-      padding: 0 24px;
+    .topbar {
+      padding: 16px 24px;
       display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      overflow-x: auto;
     }
+    .greet h1 { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.02em; }
+    .greet p { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
 
-    .day-tabs {
+    .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .search-pill {
       display: flex;
-      align-items: stretch;
-      height: 100%;
-      gap: 24px;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 6px 4px 14px;
+      width: 280px;
     }
-
-    .day-tab {
+    .search-pill input {
       border: 0;
       background: transparent;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      padding: 0 6px;
-      position: relative;
-      color: var(--muted);
-      transition: color 0.18s ease;
-      white-space: nowrap;
+      color: var(--text);
+      font-size: 0.85rem;
+      width: 100%;
+      outline: none;
     }
-    .day-tab strong { font-size: 0.86rem; font-weight: 600; }
-    .day-tab span { font-size: 0.7rem; opacity: 0.85; margin-top: 2px; font-variant-numeric: tabular-nums; }
-    .day-tab:hover { color: var(--text); }
-    .day-tab.active { color: var(--lavender); font-weight: 700; }
-    .day-tab.active::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 3px;
-      border-radius: 3px 3px 0 0;
-      background: var(--lavender);
-    }
-
-    .top-right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-shrink: 0;
-    }
-    .sync-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 0.76rem;
-      color: var(--muted);
-      background: var(--canvas);
-      border: 1px solid var(--border);
-      padding: 6px 11px;
-      border-radius: 999px;
-      font-variant-numeric: tabular-nums;
-    }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
-    .dot.syncing { background: var(--mint); }
-    .dot.error { background: var(--err); }
-
-    .avatar-pill {
-      width: 34px;
-      height: 34px;
+    .search-pill button {
+      border: 0;
+      background: var(--panel);
+      color: var(--text);
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--rail-bg), var(--mint-deep));
-      color: #fff;
-      font-size: 0.78rem;
-      font-weight: 700;
-      display: grid;
-      place-items: center;
-    }
-
-    .sync-bar {
-      height: 2px;
-      width: 100%;
-      background: transparent;
-      overflow: hidden;
-    }
-    .sync-bar > i {
-      display: block;
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--mint), var(--lavender));
-      transition: width 0.25s linear;
-    }
-
-    /* Body */
-    .body-pad { padding: 24px 28px 40px; }
-
-    .hero-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 22px;
-    }
-    .hero-row h1 {
-      font-size: 1.55rem;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      color: var(--text);
-    }
-    .hero-row p { color: var(--muted); font-size: 0.86rem; margin-top: 4px; }
-
-    .stat-pair {
-      display: flex;
-      align-items: baseline;
-      gap: 18px;
-      text-align: right;
-    }
-    .stat-pair small { display: block; font-size: 0.72rem; color: var(--muted); }
-    .stat-pair strong { font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-
-    /* Filter Bar */
-    .filter-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 24px;
-      align-items: center;
-    }
-    .search-wrap { position: relative; flex: 1 1 260px; max-width: 440px; }
-    .search-wrap input {
-      width: 100%;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 38px 10px 14px;
-      font-size: 0.86rem;
-      color: var(--text);
-      outline: none;
-      box-shadow: 0 2px 8px rgba(36, 50, 66, 0.03);
-      transition: border-color 0.18s ease, box-shadow 0.18s ease;
-    }
-    .search-wrap input:focus {
-      border-color: var(--lavender);
-      box-shadow: 0 0 0 3px rgba(155, 141, 245, 0.18);
-    }
-    .kbd {
-      position: absolute;
-      right: 10px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 0.68rem;
-      color: var(--muted);
-      background: var(--canvas);
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 1px 6px;
-    }
-
-    .filter-bar select {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.84rem;
-      color: var(--text);
-      outline: none;
       cursor: pointer;
+      font-weight: 700;
+    }
+
+    .theme-switch {
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 999px;
+      padding: 4px 8px;
+      cursor: pointer;
+      font-size: 0.78rem;
+      color: var(--text);
+      font-weight: 700;
     }
 
     .btn-sync {
       border: 0;
-      background: var(--lavender);
-      color: #ffffff;
+      background: var(--accent);
+      color: #fff;
       font-weight: 700;
-      font-size: 0.84rem;
-      padding: 10px 16px;
-      border-radius: 10px;
+      font-size: 0.82rem;
+      padding: 9px 14px;
+      border-radius: 999px;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      box-shadow: 0 6px 16px rgba(155, 141, 245, 0.32);
-      transition: transform 0.16s var(--ease), background 0.18s ease;
+      transition: transform 0.15s var(--ease);
     }
-    .btn-sync:hover { background: #8574eb; transform: translateY(-1px); }
-    .btn-sync:active { transform: scale(0.97); }
-    .spinning .rot { display: inline-block; animation: spin360 0.8s linear infinite; }
-    @keyframes spin360 { to { transform: rotate(360deg); } }
+    .btn-sync:active { transform: scale(0.96); }
 
-    /* Sections */
-    .sec-head {
+    .content { padding: 0 24px 28px; display: flex; flex-direction: column; gap: 16px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: 0 6px 18px rgba(27, 45, 56, 0.04);
+    }
+
+    /* Overview Strip */
+    .overview-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .overview-head {
       display: flex;
-      align-items: baseline;
       justify-content: space-between;
-      margin: 18px 0 4px;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
     }
-    .sec-head h2 { font-size: 1rem; font-weight: 700; color: var(--text); }
-    .sec-head span { font-size: 0.78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .sec-sub { font-size: 0.78rem; color: var(--muted); margin-bottom: 12px; }
-
-    .card-stack { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
-
-    .item-card {
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+    }
+    .kpi-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px 18px;
-      display: grid;
-      grid-template-columns: 16px 1.55fr 1fr 1fr auto 96px;
-      gap: 14px;
+      padding: 14px;
+      display: flex;
       align-items: center;
+      gap: 12px;
       cursor: pointer;
-      box-shadow: 0 4px 14px rgba(36, 50, 66, 0.04);
-      opacity: 0;
-      transform: translateY(8px);
-      animation: cardIn 0.38s var(--ease) forwards;
-      animation-delay: var(--d, 0ms);
-      transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), border-color 0.2s ease;
+      transition: transform 0.18s var(--ease), border-color 0.18s ease;
     }
-    @keyframes cardIn {
-      to { opacity: 1; transform: translateY(0); }
+    .kpi-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .kpi-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      background: var(--panel);
+      color: var(--accent);
+      flex-shrink: 0;
     }
-    .item-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 24px rgba(36, 50, 66, 0.08);
-      border-color: #d4cdfc;
-    }
+    .kpi-val { font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .kpi-lbl { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
 
-    .status-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
+    /* Middle Analytics Grid */
+    .mid-grid {
+      display: grid;
+      grid-template-columns: 220px 1.25fr 1fr;
+      gap: 16px;
     }
-    .status-dot.ok { background: var(--mint); box-shadow: 0 0 0 4px rgba(69, 196, 176, 0.18); }
-    .status-dot.loan { background: var(--warn); box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.18); }
+    .mid-grid h3 { font-size: 0.92rem; font-weight: 700; margin-bottom: 12px; }
 
-    .card-title { font-weight: 700; font-size: 0.9rem; color: var(--text); }
-    .card-cat {
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: #6555d8;
-      background: var(--lavender-soft);
-      padding: 2px 7px;
+    .db-stat-big {
+      text-align: center;
+      padding: 12px 0;
+    }
+    .db-stat-big strong { display: block; font-size: 2rem; font-weight: 800; color: var(--accent); }
+    .db-stat-big span { font-size: 0.78rem; color: var(--muted); }
+
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .legend-row { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; margin: 8px 0; }
+    .swatch { width: 12px; height: 12px; border-radius: 3px; }
+
+    .bar-row { margin-bottom: 10px; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 0.78rem; margin-bottom: 4px; }
+    .bar-track { height: 9px; background: var(--panel); border-radius: 999px; overflow: hidden; }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--rail), var(--mint));
       border-radius: 999px;
-      margin-left: 6px;
+      transition: width 0.65s var(--ease);
     }
-    .card-note {
-      font-size: 0.77rem;
-      color: var(--muted);
-      margin-top: 3px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .meta-val { font-size: 0.84rem; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
-    .meta-lbl { font-size: 0.7rem; color: var(--muted); }
 
-    .pill-copy {
+    /* Trend Card */
+    .trend-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .trend-head h3 { font-size: 0.92rem; font-weight: 700; }
+    .trend-head span { font-size: 0.78rem; color: var(--muted); }
+
+    /* Asset List */
+    .list-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .list-toolbar select {
       border: 1px solid var(--border);
-      background: var(--canvas);
+      background: var(--panel);
       color: var(--text);
-      font-size: 0.74rem;
-      font-weight: 600;
-      padding: 6px 11px;
-      border-radius: 999px;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.82rem;
+    }
+    .asset-rows { display: flex; flex-direction: column; gap: 8px; max-height: 430px; overflow-y: auto; }
+    .asset-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr auto 96px;
+      gap: 12px;
+      align-items: center;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: var(--panel);
+      border: 1px solid transparent;
       cursor: pointer;
-      white-space: nowrap;
-      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+      font-size: 0.84rem;
+      transition: border-color 0.16s ease, transform 0.16s ease;
     }
-    .pill-copy:hover {
-      background: var(--lavender-soft);
-      border-color: var(--lavender);
-      color: #5b4ad6;
-    }
+    .asset-row:hover { border-color: var(--accent); transform: translateX(2px); }
+    .asset-row small { display: block; color: var(--muted); font-size: 0.73rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .badge-state {
+    .pill {
+      padding: 4px 10px;
+      border-radius: 999px;
       font-size: 0.72rem;
       font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 999px;
       text-align: center;
-      white-space: nowrap;
     }
-    .badge-state.ok { background: #dcfce7; color: #15803d; }
-    .badge-state.loan { background: #fef3c7; color: #b45309; }
+    .pill.ok { background: #dcfce7; color: #15803d; }
+    .pill.loan { background: #fef3c7; color: #b45309; }
+
+    .copy-mini {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
 
     /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(36, 50, 66, 0.45);
-      backdrop-filter: blur(4px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 60;
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15, 29, 36, 0.55);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60;
     }
-    .modal-backdrop.open { display: flex; }
+    .modal-bg.open { display: flex; }
     .modal {
-      background: var(--card);
-      border-radius: 16px;
-      width: 100%;
-      max-width: 560px;
-      padding: 22px;
-      box-shadow: 0 24px 60px rgba(36, 50, 66, 0.25);
-      animation: pop 0.24s var(--ease);
-    }
-    @keyframes pop {
-      from { opacity: 0; transform: translateY(10px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      width: 100%; max-width: 540px; padding: 20px;
     }
     .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
-    .m-item {
-      background: var(--canvas);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .m-item small { display: block; font-size: 0.7rem; color: var(--muted); }
-    .m-item strong { font-size: 0.84rem; word-break: break-word; }
+    .m-box { background: var(--panel); border-radius: 10px; padding: 10px 12px; }
+    .m-box small { display: block; color: var(--muted); font-size: 0.7rem; }
 
     .toast {
-      position: fixed;
-      right: 24px;
-      bottom: 24px;
-      background: var(--rail-bg);
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      opacity: 0;
-      transform: translateY(14px);
-      pointer-events: none;
-      transition: 0.25s var(--ease);
-      z-index: 80;
+      position: fixed; right: 22px; bottom: 22px; background: var(--rail-dark); color: #fff;
+      padding: 10px 15px; border-radius: 10px; font-size: 0.8rem; font-weight: 600;
+      opacity: 0; transform: translateY(10px); transition: 0.22s var(--ease); pointer-events: none;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
 
-    footer {
-      margin-top: auto;
-      padding: 12px 28px 22px;
-      text-align: right;
-      font-size: 0.76rem;
-      color: var(--muted);
-    }
+    footer { padding: 8px 24px 18px; text-align: right; font-size: 0.76rem; color: var(--muted); }
 
-    @media (max-width: 980px) {
-      body { padding: 0; }
-      .app-shell { border-radius: 0; min-height: 100vh; }
-      .item-card { grid-template-columns: 14px 1fr auto; }
-      .item-card > div:nth-child(3),
-      .item-card > div:nth-child(4) { display: none; }
+    @media (max-width: 1040px) {
+      .mid-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 780px) {
+      .shell { flex-direction: column; }
+      aside { width: 100%; padding: 14px; }
+      .nav { flex-direction: row; overflow-x: auto; margin-top: 10px; }
+      .nav-btn.active { border-radius: 999px; margin-left: 0; }
+      .asset-row { grid-template-columns: 1fr auto; }
+      .asset-row > div:nth-child(2), .asset-row > div:nth-child(3) { display: none; }
     }
   </style>
 </head>
 <body>
-  <div class="app-shell">
+  <div class="shell">
     <aside>
-      <div class="rail-brand">DB</div>
-      <nav class="rail-nav" id="railNav">
-        <button class="rail-btn active" data-view="ALL">
-          <span class="rail-icon">◈</span>
-          <span>Semua</span>
-        </button>
-        <button class="rail-btn" data-view="LOAN">
-          <span class="rail-icon">◷</span>
-          <span>Pinjaman</span>
-        </button>
-        <button class="rail-btn" data-view="READY">
-          <span class="rail-icon">✓</span>
-          <span>Tersedia</span>
-        </button>
-        <button class="rail-btn" data-view="SOURCES">
-          <span class="rail-icon">⊞</span>
-          <span>3 DB</span>
-        </button>
+      <div class="profile">
+        <div class="avatar">ZR</div>
+        <strong>Zainol Rashid</strong>
+        <small>UMKB • DBKL</small>
+      </div>
+      <nav class="nav" id="sideNav">
+        <button class="nav-btn active" data-cat="ALL"><span>Dashboard</span><span class="nav-badge" id="bAll">0</span></button>
+        <button class="nav-btn" data-cat="Laptop"><span>Laptop</span><span class="nav-badge" id="bLaptop">0</span></button>
+        <button class="nav-btn" data-cat="Router 5G"><span>Router 5G</span><span class="nav-badge" id="bRouter">0</span></button>
+        <button class="nav-btn" data-cat="eZpay"><span>eZpay</span><span class="nav-badge" id="bEzpay">0</span></button>
+        <button class="nav-btn" data-cat="DIPINJAM"><span>Dipinjam</span><span class="nav-badge" id="bLoan">0</span></button>
       </nav>
       <div class="rail-foot">
-        <div>UMKB</div>
-        <div id="railCounts">0/0</div>
+        <div>Sumber: 3 DB (Live)</div>
+        <div id="syncStamp">Menyambung...</div>
       </div>
     </aside>
 
-    <div class="workspace">
-      <header class="top-strip">
-        <div class="day-tabs" id="catTabs">
-          <button class="day-tab active" data-cat="ALL"><strong>Semua</strong><span id="tAll">0 aset</span></button>
-          <button class="day-tab" data-cat="Laptop"><strong>Laptop</strong><span id="tLaptop">0 unit</span></button>
-          <button class="day-tab" data-cat="Router 5G"><strong>Router 5G</strong><span id="tRouter">0 unit</span></button>
-          <button class="day-tab" data-cat="eZpay"><strong>eZpay</strong><span id="tEzpay">0 unit</span></button>
-          <button class="day-tab" data-cat="DIPINJAM"><strong>Dipinjam</strong><span id="tLoan">0 aktif</span></button>
+    <div class="main">
+      <header class="topbar">
+        <div class="greet">
+          <h1>Welcome Zainol !</h1>
+          <p>Inventori perkakasan UMKB masa nyata (auto-sync 30 saat)</p>
         </div>
-        <div class="top-right">
-          <div class="sync-chip">
-            <span class="dot syncing" id="syncDot"></span>
-            <span id="syncText">Sync 3 DB...</span>
+        <div class="top-actions">
+          <div class="search-pill">
+            <input id="searchInput" type="search" placeholder="Cari Terminal, S/N, IMEI..." />
+            <button id="btnSearchFocus" title="Pintasan /">⌕</button>
           </div>
-          <div class="avatar-pill" title="UMKB DBKL">ZN</div>
+          <button class="theme-switch" id="btnTheme">☀ / ☾</button>
+          <button class="btn-sync" id="btnRefresh">↻ Sync DB</button>
         </div>
       </header>
-      <div class="sync-bar"><i id="syncBar"></i></div>
 
-      <main class="body-pad">
-        <div class="hero-row">
-          <div>
-            <h1>Bagaimana Perkakasan UMKB Digunakan?</h1>
-            <p>Jadual status aset masa nyata daripada 3 DB (Laptop, Router 5G &amp; Handheld eZpay)</p>
+      <main class="content">
+        <section class="overview-box">
+          <div class="overview-head">
+            <span>Over View</span>
+            <span style="font-size:0.76rem;color:var(--muted);" id="pctLabel">0% tersedia</span>
           </div>
-          <div class="stat-pair">
-            <div><small>Tersedia</small><strong id="hAvail" style="color:var(--ok)">-</strong></div>
-            <div><small>Dipinjam</small><strong id="hLoan" style="color:var(--warn)">-</strong></div>
+          <div class="kpi-grid">
+            <div class="kpi-card" data-jump="ALL">
+              <div class="kpi-icon">▣</div>
+              <div><div class="kpi-val" id="kTotal">0</div><div class="kpi-lbl">Total Aset</div></div>
+            </div>
+            <div class="kpi-card" data-jump="ALL" data-st="TERSEDIA">
+              <div class="kpi-icon">✓</div>
+              <div><div class="kpi-val" id="kAvail" style="color:var(--mint)">0</div><div class="kpi-lbl">Tersedia</div></div>
+            </div>
+            <div class="kpi-card" data-jump="DIPINJAM">
+              <div class="kpi-icon">◷</div>
+              <div><div class="kpi-val" id="kLoan" style="color:var(--warn)">0</div><div class="kpi-lbl">Dipinjam</div></div>
+            </div>
+            <div class="kpi-card" data-jump="eZpay">
+              <div class="kpi-icon">⚡</div>
+              <div><div class="kpi-val" id="kEzpay">0</div><div class="kpi-lbl">Unit eZpay</div></div>
+            </div>
           </div>
-        </div>
+        </section>
 
-        <div class="filter-bar">
-          <div class="search-wrap">
-            <input id="searchInput" type="search" placeholder="Cari Terminal, Host, S/N, IMEI atau Peminjam..." />
-            <span class="kbd">/</span>
+        <section class="mid-grid">
+          <div class="card">
+            <h3>Status DB</h3>
+            <div class="db-stat-big">
+              <strong id="dbCount">3/3</strong>
+              <span>DB Aktif Disegerak</span>
+            </div>
           </div>
-          <select id="statusFilter">
-            <option value="ALL">Semua Status</option>
-            <option value="TERSEDIA">Tersedia</option>
-            <option value="DIPINJAM">Sedang Dipinjam</option>
-          </select>
-          <button class="btn-sync" id="btnRefresh"><span class="rot">↻</span> Kemaskini DB</button>
-        </div>
 
-        <div class="sec-head">
-          <h2>Sedang Dipinjam &amp; Perlu Perhatian</h2>
-          <span id="loanSecCount">0 rekod</span>
-        </div>
-        <div class="sec-sub">Senarai aset aktif yang sedang berada di tangan peminjam atau jabatan.</div>
-        <div class="card-stack" id="loanCards"></div>
+          <div class="card">
+            <h3>Inventory Values</h3>
+            <div class="donut-wrap">
+              <svg width="126" height="126" viewBox="0 0 126 126">
+                <circle cx="63" cy="63" r="46" fill="none" stroke="#dce8ee" stroke-width="18"/>
+                <circle id="donutAvail" cx="63" cy="63" r="46" fill="none" stroke="#235266" stroke-width="18"
+                  stroke-dasharray="0 289" transform="rotate(-90 63 63)" style="transition:stroke-dasharray 0.7s var(--ease)"/>
+              </svg>
+              <div>
+                <div class="legend-row"><span class="swatch" style="background:#235266"></span><span id="legAvail">Tersedia: 0%</span></div>
+                <div class="legend-row"><span class="swatch" style="background:#dce8ee"></span><span id="legLoan">Dipinjam: 0%</span></div>
+              </div>
+            </div>
+          </div>
 
-        <div class="sec-head">
-          <h2>Aset Tersedia untuk Pinjaman</h2>
-          <span id="availSecCount">0 rekod</span>
-        </div>
-        <div class="sec-sub">Klik mana-mana kad untuk lihat butiran penuh atau salin nombor siri.</div>
-        <div class="card-stack" id="availCards"></div>
+          <div class="card">
+            <h3>Pecahan Perkakasan</h3>
+            <div class="bar-row">
+              <div class="bar-meta"><span>Handheld eZpay</span><span id="mEz">0</span></div>
+              <div class="bar-track"><div class="bar-fill" id="bEz"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-meta"><span>Router 5G</span><span id="mRt">0</span></div>
+              <div class="bar-track"><div class="bar-fill" id="bRt"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-meta"><span>Laptop</span><span id="mLp">0</span></div>
+              <div class="bar-track"><div class="bar-fill" id="bLp"></div></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="trend-head">
+            <h3>Ketersediaan vs Pinjaman Mengikut DB</h3>
+            <span>Masa nyata</span>
+          </div>
+          <svg id="trendSvg" viewBox="0 0 600 120" style="width:100%;height:120px;">
+            <line x1="20" y1="100" x2="580" y2="100" stroke="#d4e2e8" stroke-width="1"/>
+            <path id="trendArea" fill="rgba(46,169,150,0.18)"/>
+            <path id="trendLine" fill="none" stroke="#235266" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </section>
+
+        <section class="card">
+          <div class="list-toolbar">
+            <strong id="listTitle">Senarai Aset (Semua)</strong>
+            <select id="statusFilter">
+              <option value="ALL">Semua Status</option>
+              <option value="TERSEDIA">Tersedia</option>
+              <option value="DIPINJAM">Sedang Dipinjam</option>
+            </select>
+          </div>
+          <div class="asset-rows" id="assetRows"></div>
+        </section>
       </main>
 
       <footer>create by JnolAi</footer>
     </div>
   </div>
 
-  <div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal-bg" id="modalBg">
     <div class="modal">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 id="modalTitle">Butiran Aset</h3>
-        <button class="btn-sync" id="btnCloseModal">Tutup</button>
+        <h3 id="mTitle">Butiran Aset</h3>
+        <button class="btn-sync" id="btnClose">Tutup</button>
       </div>
-      <div class="modal-grid" id="modalGrid"></div>
+      <div class="modal-grid" id="mGrid"></div>
     </div>
   </div>
 
@@ -614,244 +541,188 @@
       { name: "eZpay", id: "1m86bzi3WoIGk85nHaWN18N_lW1rxILKHRxh8BrECUO4", tab: "ASET" }
     ];
 
-    const SYNC_MS = 30000;
     let assets = [];
     let activeCat = "ALL";
-    let activeRail = "ALL";
-    let lastSyncAt = Date.now();
     let toastTimer = null;
 
     const val = (c) => (c && c.v !== null && c.v !== undefined ? String(c.v).trim() : "");
     const isLoaned = (s) => (s || "").toLowerCase().includes("pinjam");
 
-    function showToast(msg) {
+    function toast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 1700);
     }
 
-    async function fetchDbRows(dbId, tabName) {
-      const url = `https://docs.google.com/spreadsheets/d/${dbId}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(tabName)}&_=${Date.now()}`;
+    async function fetchDb(dbId, tab) {
+      const url = `https://docs.google.com/spreadsheets/d/${dbId}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(tab)}&_=${Date.now()}`;
       const res = await fetch(url, { cache: "no-store" });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const text = await res.text();
-      return JSON.parse(text.substring(text.indexOf("{"), text.lastIndexOf("}") + 1)).table.rows || [];
+      const txt = await res.text();
+      return JSON.parse(txt.substring(txt.indexOf("{"), txt.lastIndexOf("}") + 1)).table.rows || [];
     }
 
     function parseLaptop(rows) {
-      return rows.map(r => r.c || [])
-        .filter(c => val(c[1]) && val(c[1]).toUpperCase() !== "ID KOMPUTER / HOST")
-        .map(c => ({
-          cat: "Laptop", id: val(c[1]), reg: val(c[2]) || "-", sn: val(c[3]) || "-",
-          meta: val(c[4]) || "-", status: val(c[6]) || "TERSEDIA", note: val(c[7]) || "Sedia untuk pinjaman"
-        }));
+      return rows.map(r => r.c || []).filter(c => val(c[1]) && val(c[1]).toUpperCase() !== "ID KOMPUTER / HOST")
+        .map(c => ({ cat: "Laptop", id: val(c[1]), reg: val(c[2]) || "-", sn: val(c[3]) || "-", meta: val(c[4]) || "-", status: val(c[6]) || "TERSEDIA", note: val(c[7]) || "Sedia untuk pinjaman" }));
     }
-
     function parseRouter(rows) {
-      return rows.map(r => r.c || [])
-        .filter(c => val(c[1]) && val(c[1]).toUpperCase() !== "TAGGING ID")
-        .map(c => ({
-          cat: "Router 5G", id: `${val(c[1])} (${val(c[0])})`, reg: val(c[8]) || "-", sn: val(c[4]) || "-",
-          meta: val(c[5]) ? `IMEI: ${val(c[5])}` : "-", status: "TERSEDIA", note: `${val(c[2])} (${val(c[3])})`
-        }));
+      return rows.map(r => r.c || []).filter(c => val(c[1]) && val(c[1]).toUpperCase() !== "TAGGING ID")
+        .map(c => ({ cat: "Router 5G", id: `${val(c[1])} (${val(c[0])})`, reg: val(c[8]) || "-", sn: val(c[4]) || "-", meta: val(c[5]) ? `IMEI: ${val(c[5])}` : "-", status: "TERSEDIA", note: `${val(c[2])} (${val(c[3])})` }));
     }
-
     function parseEzpay(rows) {
-      return rows.map(r => r.c || [])
-        .filter(c => val(c[1]) && val(c[1]).toUpperCase() !== "TERMINAL")
-        .map(c => ({
-          cat: "eZpay", id: val(c[1]), reg: val(c[2]) || "-", sn: val(c[3]) || "-",
-          meta: val(c[5]) && val(c[5]) !== "-" ? `IMEI: ${val(c[5])}` : "-",
-          status: val(c[6]) || "TERSEDIA", note: val(c[7]) || "Sedia untuk pinjaman"
-        }));
+      return rows.map(r => r.c || []).filter(c => val(c[1]) && val(c[1]).toUpperCase() !== "TERMINAL")
+        .map(c => ({ cat: "eZpay", id: val(c[1]), reg: val(c[2]) || "-", sn: val(c[3]) || "-", meta: val(c[5]) && val(c[5]) !== "-" ? `IMEI: ${val(c[5])}` : "-", status: val(c[6]) || "TERSEDIA", note: val(c[7]) || "Sedia untuk pinjaman" }));
     }
 
-    function updateStats() {
+    function renderAnalytics() {
       const total = assets.length;
       const loan = assets.filter(a => isLoaned(a.status)).length;
       const avail = total - loan;
-      document.getElementById("tAll").textContent = `${total} aset`;
-      document.getElementById("tLaptop").textContent = `${assets.filter(a => a.cat === "Laptop").length} unit`;
-      document.getElementById("tRouter").textContent = `${assets.filter(a => a.cat === "Router 5G").length} unit`;
-      document.getElementById("tEzpay").textContent = `${assets.filter(a => a.cat === "eZpay").length} unit`;
-      document.getElementById("tLoan").textContent = `${loan} aktif`;
-      document.getElementById("hAvail").textContent = avail;
-      document.getElementById("hLoan").textContent = loan;
-      document.getElementById("railCounts").textContent = `${avail}/${total}`;
+      const lp = assets.filter(a => a.cat === "Laptop").length;
+      const rt = assets.filter(a => a.cat === "Router 5G").length;
+      const ez = assets.filter(a => a.cat === "eZpay").length;
+
+      const pctAvail = total ? Math.round((avail / total) * 100) : 0;
+      const pctLoan = total ? 100 - pctAvail : 0;
+
+      document.getElementById("kTotal").textContent = total;
+      document.getElementById("kAvail").textContent = avail;
+      document.getElementById("kLoan").textContent = loan;
+      document.getElementById("kEzpay").textContent = ez;
+      document.getElementById("pctLabel").textContent = `${pctAvail}% tersedia`;
+
+      document.getElementById("bAll").textContent = total;
+      document.getElementById("bLaptop").textContent = lp;
+      document.getElementById("bRouter").textContent = rt;
+      document.getElementById("bEzpay").textContent = ez;
+      document.getElementById("bLoan").textContent = loan;
+
+      const circ = 2 * Math.PI * 46;
+      document.getElementById("donutAvail").setAttribute("stroke-dasharray", `${(pctAvail / 100) * circ} ${circ}`);
+      document.getElementById("legAvail").textContent = `Tersedia: ${pctAvail}% (${avail})`;
+      document.getElementById("legLoan").textContent = `Dipinjam: ${pctLoan}% (${loan})`;
+
+      const maxCat = Math.max(lp, rt, ez, 1);
+      document.getElementById("mEz").textContent = ez;
+      document.getElementById("mRt").textContent = rt;
+      document.getElementById("mLp").textContent = lp;
+      document.getElementById("bEz").style.width = `${(ez / maxCat) * 100}%`;
+      document.getElementById("bRt").style.width = `${(rt / maxCat) * 100}%`;
+      document.getElementById("bLp").style.width = `${(lp / maxCat) * 100}%`;
+
+      const pts = [
+        [40, 100 - (lp / maxCat) * 65],
+        [210, 100 - (rt / maxCat) * 65],
+        [380, 100 - (ez / maxCat) * 65],
+        [560, 100 - (avail / Math.max(total, 1)) * 75]
+      ];
+      const lineD = pts.map((p, i) => `${i ? "L" : "M"} ${p[0]} ${p[1]}`).join(" ");
+      document.getElementById("trendLine").setAttribute("d", lineD);
+      document.getElementById("trendArea").setAttribute("d", `${lineD} L 560 100 L 40 100 Z`);
     }
 
-    function cardHTML(a, idx) {
-      const loaned = isLoaned(a.status);
-      const delay = Math.min(idx * 24, 340);
-      return `
-        <div class="item-card" data-uid="${encodeURIComponent(a.cat + '|' + a.id + '|' + a.sn)}" style="--d:${delay}ms">
-          <span class="status-dot ${loaned ? "loan" : "ok"}"></span>
-          <div>
-            <div class="card-title">${a.id}<span class="card-cat">${a.cat}</span></div>
-            <div class="card-note">${a.note}</div>
-          </div>
-          <div><div class="meta-val">${a.reg}</div><div class="meta-lbl">Daftar / Tel</div></div>
-          <div><div class="meta-val">${a.sn}</div><div class="meta-lbl">${a.meta}</div></div>
-          <button class="pill-copy" data-copy="${a.sn.replace(/"/g, "&quot;")}">Salin S/N</button>
-          <span class="badge-state ${loaned ? "loan" : "ok"}">${loaned ? "Dipinjam" : "Tersedia"}</span>
-        </div>
-      `;
-    }
-
-    function renderCards() {
+    function renderRows() {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const st = document.getElementById("statusFilter").value;
+      const wrap = document.getElementById("assetRows");
 
-      const filtered = assets.filter(a => {
+      const list = assets.filter(a => {
         const loaned = isLoaned(a.status);
-        const matchCat =
-          activeCat === "ALL" ||
-          (activeCat === "DIPINJAM" && loaned) ||
-          a.cat === activeCat;
-        const matchRail =
-          activeRail === "ALL" ||
-          activeRail === "SOURCES" ||
-          (activeRail === "LOAN" && loaned) ||
-          (activeRail === "READY" && !loaned);
-        const matchStatus =
-          st === "ALL" ||
-          (st === "TERSEDIA" && !loaned) ||
-          (st === "DIPINJAM" && loaned);
+        const mCat = activeCat === "ALL" || (activeCat === "DIPINJAM" && loaned) || a.cat === activeCat;
+        const mSt = st === "ALL" || (st === "TERSEDIA" && !loaned) || (st === "DIPINJAM" && loaned);
         const blob = `${a.cat} ${a.id} ${a.reg} ${a.sn} ${a.meta} ${a.status} ${a.note}`.toLowerCase();
-        return matchCat && matchRail && matchStatus && (!q || blob.includes(q));
+        return mCat && mSt && (!q || blob.includes(q));
       });
 
-      const loans = filtered.filter(a => isLoaned(a.status));
-      const avails = filtered.filter(a => !isLoaned(a.status));
+      document.getElementById("listTitle").textContent = `Senarai Aset (${activeCat}) • ${list.length} rekod`;
+      wrap.innerHTML = list.map(a => {
+        const loaned = isLoaned(a.status);
+        return `
+          <div class="asset-row" data-key="${encodeURIComponent(a.cat + '|' + a.id + '|' + a.sn)}">
+            <div><strong>${a.id}</strong><small>${a.cat} — ${a.note}</small></div>
+            <div><strong>${a.reg}</strong><small>Daftar / Tel</small></div>
+            <div><strong>${a.sn}</strong><small>${a.meta}</small></div>
+            <button class="copy-mini" data-copy="${a.sn}">Salin S/N</button>
+            <span class="pill ${loaned ? "loan" : "ok"}">${loaned ? "Dipinjam" : "Tersedia"}</span>
+          </div>
+        `;
+      }).join("") || `<div class="asset-row" style="grid-template-columns:1fr;color:var(--muted);">Tiada rekod sepadan.</div>`;
 
-      document.getElementById("loanSecCount").textContent = `${loans.length} rekod`;
-      document.getElementById("availSecCount").textContent = `${avails.length} rekod`;
-
-      document.getElementById("loanCards").innerHTML =
-        loans.map((a, i) => cardHTML(a, i)).join("") ||
-        `<div class="item-card" style="grid-template-columns:1fr;opacity:1;transform:none;animation:none;color:var(--muted);">Tiada pinjaman aktif bagi tapisan ini.</div>`;
-
-      document.getElementById("availCards").innerHTML =
-        avails.map((a, i) => cardHTML(a, i)).join("") ||
-        `<div class="item-card" style="grid-template-columns:1fr;opacity:1;transform:none;animation:none;color:var(--muted);">Tiada aset tersedia bagi tapisan ini.</div>`;
-
-      document.querySelectorAll(".item-card[data-uid]").forEach(card => {
-        const uid = decodeURIComponent(card.dataset.uid);
-        const item = assets.find(x => `${x.cat}|${x.id}|${x.sn}` === uid);
-        card.addEventListener("click", () => openModal(item));
+      wrap.querySelectorAll(".asset-row[data-key]").forEach(r => {
+        const item = assets.find(x => `${x.cat}|${x.id}|${x.sn}` === decodeURIComponent(r.dataset.key));
+        r.addEventListener("click", () => openModal(item));
       });
-
-      document.querySelectorAll(".pill-copy").forEach(btn => {
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          navigator.clipboard?.writeText(btn.dataset.copy);
-          showToast(`S/N disalin: ${btn.dataset.copy}`);
-        });
+      wrap.querySelectorAll(".copy-mini").forEach(b => {
+        b.addEventListener("click", e => { e.stopPropagation(); navigator.clipboard?.writeText(b.dataset.copy); toast(`Disalin: ${b.dataset.copy}`); });
       });
     }
 
     function openModal(item) {
       if (!item) return;
-      document.getElementById("modalTitle").textContent = `${item.cat} — ${item.id}`;
-      const rows = [
-        ["Kategori", item.cat],
-        ["ID / Terminal", item.id],
-        ["Daftar / Tel", item.reg],
-        ["Siri Aset / S/N", item.sn],
-        ["IMEI / Spec", item.meta],
-        ["Status", item.status],
+      document.getElementById("mTitle").textContent = `${item.cat} — ${item.id}`;
+      document.getElementById("mGrid").innerHTML = [
+        ["Kategori", item.cat], ["ID / Terminal", item.id], ["Daftar / Tel", item.reg],
+        ["Siri Aset / S/N", item.sn], ["IMEI / Spec", item.meta], ["Status", item.status],
         ["Catatan", item.note]
-      ];
-      const grid = document.getElementById("modalGrid");
-      grid.innerHTML = rows.map(([k, v], i) => `
-        <div class="m-item" ${i === rows.length - 1 ? 'style="grid-column:1/-1;"' : ""}>
-          <div><small>${k}</small><strong>${v}</strong></div>
-          <button class="pill-copy" data-copy="${v.replace(/"/g, "&quot;")}">Salin</button>
-        </div>
-      `).join("");
-      grid.querySelectorAll(".pill-copy").forEach(b => b.addEventListener("click", (e) => {
-        e.stopPropagation();
-        navigator.clipboard?.writeText(b.dataset.copy);
-        showToast("Maklumat disalin");
-      }));
-      document.getElementById("modalBackdrop").classList.add("open");
+      ].map(([k, v], i) => `<div class="m-box" ${i === 6 ? 'style="grid-column:1/-1;"' : ""}><small>${k}</small><strong>${v}</strong></div>`).join("");
+      document.getElementById("modalBg").classList.add("open");
     }
 
     async function loadData() {
-      const btn = document.getElementById("btnRefresh");
-      const dot = document.getElementById("syncDot");
-      const txt = document.getElementById("syncText");
-      btn.classList.add("spinning");
-      dot.className = "dot syncing";
-      txt.textContent = "Sync 3 DB...";
+      document.getElementById("syncStamp").textContent = "Sync 3 DB...";
       try {
         const [lp, rt, ez] = await Promise.all([
-          fetchDbRows(DB_SOURCES[0].id, DB_SOURCES[0].tab),
-          fetchDbRows(DB_SOURCES[1].id, DB_SOURCES[1].tab),
-          fetchDbRows(DB_SOURCES[2].id, DB_SOURCES[2].tab)
+          fetchDb(DB_SOURCES[0].id, DB_SOURCES[0].tab),
+          fetchDb(DB_SOURCES[1].id, DB_SOURCES[1].tab),
+          fetchDb(DB_SOURCES[2].id, DB_SOURCES[2].tab)
         ]);
         assets = [...parseLaptop(lp), ...parseRouter(rt), ...parseEzpay(ez)];
-        lastSyncAt = Date.now();
-        dot.className = "dot";
-        txt.textContent = `Live • ${new Date(lastSyncAt).toLocaleTimeString("ms-MY", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`;
+        document.getElementById("syncStamp").textContent = `Live • ${new Date().toLocaleTimeString("ms-MY", { hour: "2-digit", minute: "2-digit" })}`;
       } catch (e) {
-        dot.className = "dot error";
-        txt.textContent = "Ralat DB";
-        console.error(e);
-      } finally {
-        btn.classList.remove("spinning");
+        document.getElementById("syncStamp").textContent = "Ralat DB";
       }
-      updateStats();
-      renderCards();
+      renderAnalytics();
+      renderRows();
     }
 
-    document.getElementById("catTabs").addEventListener("click", (e) => {
-      const tab = e.target.closest(".day-tab");
-      if (!tab) return;
-      document.querySelectorAll(".day-tab").forEach(t => t.classList.remove("active"));
-      tab.classList.add("active");
-      activeCat = tab.dataset.cat;
-      renderCards();
-    });
-
-    document.getElementById("railNav").addEventListener("click", (e) => {
-      const btn = e.target.closest(".rail-btn");
+    document.getElementById("sideNav").addEventListener("click", e => {
+      const btn = e.target.closest(".nav-btn");
       if (!btn) return;
-      document.querySelectorAll(".rail-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
-      activeRail = btn.dataset.view;
-      if (activeRail === "SOURCES") {
-        showToast("3 DB aktif: Laptop, Router 5G & eZpay");
-      }
-      renderCards();
+      activeCat = btn.dataset.cat;
+      renderRows();
     });
 
-    document.getElementById("searchInput").addEventListener("input", renderCards);
-    document.getElementById("statusFilter").addEventListener("change", renderCards);
+    document.querySelectorAll(".kpi-card[data-jump]").forEach(c => {
+      c.addEventListener("click", () => {
+        activeCat = c.dataset.jump;
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.cat === activeCat));
+        if (c.dataset.st) document.getElementById("statusFilter").value = c.dataset.st;
+        renderRows();
+      });
+    });
+
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      const html = document.documentElement;
+      html.dataset.theme = html.dataset.theme === "dark" ? "light" : "dark";
+    });
+
+    document.getElementById("btnSearchFocus").addEventListener("click", () => document.getElementById("searchInput").focus());
+    document.getElementById("searchInput").addEventListener("input", renderRows);
+    document.getElementById("statusFilter").addEventListener("change", renderRows);
     document.getElementById("btnRefresh").addEventListener("click", loadData);
-    document.getElementById("btnCloseModal").addEventListener("click", () => document.getElementById("modalBackdrop").classList.remove("open"));
-    document.getElementById("modalBackdrop").addEventListener("click", (e) => {
-      if (e.target.id === "modalBackdrop") e.currentTarget.classList.remove("open");
+    document.getElementById("btnClose").addEventListener("click", () => document.getElementById("modalBg").classList.remove("open"));
+    document.getElementById("modalBg").addEventListener("click", e => { if (e.target.id === "modalBg") e.currentTarget.classList.remove("open"); });
+    document.addEventListener("keydown", e => {
+      if (e.key === "/" && document.activeElement !== document.getElementById("searchInput")) { e.preventDefault(); document.getElementById("searchInput").focus(); }
+      if (e.key === "Escape") document.getElementById("modalBg").classList.remove("open");
     });
-
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "/" && document.activeElement !== document.getElementById("searchInput")) {
-        e.preventDefault();
-        document.getElementById("searchInput").focus();
-      } else if (e.key === "Escape") {
-        document.getElementById("modalBackdrop").classList.remove("open");
-      }
-    });
-
-    setInterval(() => {
-      const elapsed = (Date.now() - lastSyncAt) % SYNC_MS;
-      document.getElementById("syncBar").style.width = `${(elapsed / SYNC_MS) * 100}%`;
-    }, 200);
 
     loadData();
-    setInterval(loadData, SYNC_MS);
+    setInterval(loadData, 30000);
   </script>
 </body>
 </html>
