@@ -6,396 +6,458 @@
   <title>UMKB Smart Inventory — DBKL</title>
   <style>
     :root {
-      --sidebar-bg: #1c2833;
-      --sidebar-hover: #263646;
-      --page-bg: #eef3f5;
-      --card-bg: #ffffff;
-      --border: #d9e2e8;
-      --text: #1f2d3d;
-      --muted: #5f7285;
-      --accent: #0d9488;
-      --accent-hover: #0f766e;
-      --accent-soft: #ccfbf1;
-      --ok: #15803d;
-      --ok-soft: #dcfce7;
-      --warn: #b45309;
-      --warn-soft: #fef3c7;
-      --err: #b91c1c;
-      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --rail-bg: #243242;
+      --mint: #45c4b0;
+      --mint-deep: #2ea996;
+      --lavender: #9b8df5;
+      --lavender-soft: #eeeaff;
+      --canvas: #f5f7fb;
+      --card: #ffffff;
+      --border: #e7ebf3;
+      --text: #273244;
+      --muted: #7c8a9e;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --err: #dc2626;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
-      background: var(--page-bg);
+      background: #e9eef6;
       color: var(--text);
       min-height: 100vh;
+      padding: 18px;
       display: flex;
+      justify-content: center;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Sidebar */
+    .app-shell {
+      width: 100%;
+      max-width: 1320px;
+      background: var(--canvas);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      min-height: calc(100vh - 36px);
+      box-shadow: 0 22px 60px rgba(36, 50, 66, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+    }
+
+    /* Left Icon Rail */
     aside {
-      width: 238px;
-      background: linear-gradient(180deg, #1c2833 0%, #141d26 100%);
-      color: #cbd5e1;
+      width: 78px;
+      background: var(--rail-bg);
       display: flex;
       flex-direction: column;
       flex-shrink: 0;
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      box-shadow: 4px 0 24px rgba(20, 29, 38, 0.12);
-      z-index: 20;
     }
 
-    .brand-box {
-      padding: 18px 16px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      display: flex;
-      align-items: center;
-      gap: 11px;
-    }
-    .logo-badge {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, #0d9488, #2dd4bf);
+    .rail-brand {
+      height: 68px;
+      background: var(--mint);
       display: grid;
       place-items: center;
-      color: #052623;
+      color: #ffffff;
       font-weight: 800;
-      font-size: 1rem;
-      box-shadow: 0 6px 16px rgba(13, 148, 136, 0.35);
+      font-size: 1.15rem;
+      letter-spacing: 0.5px;
+      box-shadow: 0 4px 14px rgba(69, 196, 176, 0.35);
     }
-    .brand-box strong { display: block; color: #f8fafc; font-size: 0.95rem; letter-spacing: -0.01em; }
-    .brand-box small { color: #9fb0c0; font-size: 0.72rem; }
 
-    .nav-list {
-      position: relative;
-      padding: 12px 0;
+    .rail-nav {
+      display: flex;
+      flex-direction: column;
+      padding-top: 8px;
       flex: 1;
-      overflow-y: auto;
     }
-    .nav-indicator {
-      position: absolute;
-      left: 0;
-      top: 12px;
-      width: 4px;
-      height: 48px;
-      background: #2dd4bf;
-      border-radius: 0 4px 4px 0;
-      transition: transform 0.28s var(--ease-out);
-      box-shadow: 0 0 12px rgba(45, 212, 191, 0.55);
-      pointer-events: none;
-    }
-    .nav-item {
-      width: 100%;
-      height: 48px;
+
+    .rail-btn {
+      position: relative;
+      height: 76px;
       border: 0;
       background: transparent;
-      color: #cbd5e1;
-      padding: 0 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      color: #8f9fb3;
       cursor: pointer;
-      font-size: 0.88rem;
-      text-align: left;
-      transition: color 0.18s ease, background 0.18s ease;
-    }
-    .nav-item:hover { background: var(--sidebar-hover); color: #ffffff; }
-    .nav-item.active {
-      background: rgba(238, 243, 245, 0.96);
-      color: var(--text);
-      font-weight: 700;
-    }
-    .nav-count {
-      font-size: 0.74rem;
-      font-variant-numeric: tabular-nums;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.12);
-      color: #f1f5f9;
-      transition: background 0.2s ease, color 0.2s ease;
-    }
-    .nav-item.active .nav-count {
-      background: var(--accent-soft);
-      color: var(--accent-hover);
-    }
-
-    .sidebar-foot {
-      padding: 14px 16px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      font-size: 0.76rem;
-      color: #9fb0c0;
-      line-height: 1.55;
-    }
-
-    /* Main Content */
-    .main-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: rgba(255, 255, 255, 0.9);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 22px;
       display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      transition: color 0.2s ease, background 0.2s ease;
+    }
+    .rail-btn:hover { color: #e2e8f0; background: rgba(255, 255, 255, 0.04); }
+    .rail-btn.active {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .rail-btn.active::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 14px;
+      bottom: 14px;
+      width: 3.5px;
+      border-radius: 0 4px 4px 0;
+      background: var(--mint);
+    }
+    .rail-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      font-size: 0.85rem;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .rail-btn.active .rail-icon {
+      background: var(--lavender);
+      color: #ffffff;
+    }
+
+    .rail-foot {
+      padding: 12px 6px 16px;
+      text-align: center;
+      font-size: 0.64rem;
+      color: #7d8ea3;
+      line-height: 1.4;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Top Day/Category Strip */
+    .top-strip {
+      height: 68px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 16px;
+      overflow-x: auto;
     }
 
-    .sync-progress {
+    .day-tabs {
+      display: flex;
+      align-items: stretch;
+      height: 100%;
+      gap: 24px;
+    }
+
+    .day-tab {
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 0 6px;
+      position: relative;
+      color: var(--muted);
+      transition: color 0.18s ease;
+      white-space: nowrap;
+    }
+    .day-tab strong { font-size: 0.86rem; font-weight: 600; }
+    .day-tab span { font-size: 0.7rem; opacity: 0.85; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .day-tab:hover { color: var(--text); }
+    .day-tab.active { color: var(--lavender); font-weight: 700; }
+    .day-tab.active::after {
+      content: "";
       position: absolute;
       left: 0;
       right: 0;
       bottom: 0;
+      height: 3px;
+      border-radius: 3px 3px 0 0;
+      background: var(--lavender);
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .sync-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+    .dot.syncing { background: var(--mint); }
+    .dot.error { background: var(--err); }
+
+    .avatar-pill {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--rail-bg), var(--mint-deep));
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    .sync-bar {
       height: 2px;
+      width: 100%;
       background: transparent;
       overflow: hidden;
     }
-    .sync-progress > i {
+    .sync-bar > i {
       display: block;
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #0d9488, #2dd4bf);
+      background: linear-gradient(90deg, var(--mint), var(--lavender));
       transition: width 0.25s linear;
     }
 
-    .search-group {
+    /* Body */
+    .body-pad { padding: 24px 28px 40px; }
+
+    .hero-row {
       display: flex;
-      flex: 1 1 340px;
-      max-width: 720px;
-      gap: 8px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .hero-row h1 {
+      font-size: 1.55rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .hero-row p { color: var(--muted); font-size: 0.86rem; margin-top: 4px; }
+
+    .stat-pair {
+      display: flex;
+      align-items: baseline;
+      gap: 18px;
+      text-align: right;
+    }
+    .stat-pair small { display: block; font-size: 0.72rem; color: var(--muted); }
+    .stat-pair strong { font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
       align-items: center;
     }
-    .search-box {
-      position: relative;
-      flex: 1;
-    }
-    .search-box input {
+    .search-wrap { position: relative; flex: 1 1 260px; max-width: 440px; }
+    .search-wrap input {
       width: 100%;
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 9px 44px 9px 12px;
-      font-size: 0.88rem;
+      border-radius: 10px;
+      padding: 10px 38px 10px 14px;
+      font-size: 0.86rem;
       color: var(--text);
-      background: #ffffff;
       outline: none;
+      box-shadow: 0 2px 8px rgba(36, 50, 66, 0.03);
       transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
-    .search-box input:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
+    .search-wrap input:focus {
+      border-color: var(--lavender);
+      box-shadow: 0 0 0 3px rgba(155, 141, 245, 0.18);
     }
-    .kbd-hint {
+    .kbd {
       position: absolute;
-      right: 9px;
+      right: 10px;
       top: 50%;
       transform: translateY(-50%);
       font-size: 0.68rem;
       color: var(--muted);
-      background: #f1f5f9;
+      background: var(--canvas);
       border: 1px solid var(--border);
       border-radius: 5px;
       padding: 1px 6px;
-      pointer-events: none;
     }
-    .search-group select {
+
+    .filter-bar select {
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 9px 10px;
-      font-size: 0.85rem;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
       color: var(--text);
-      background: #f5f8fa;
       outline: none;
       cursor: pointer;
     }
-    .btn-primary {
+
+    .btn-sync {
       border: 0;
-      background: var(--accent);
+      background: var(--lavender);
       color: #ffffff;
       font-weight: 700;
-      padding: 9px 16px;
-      border-radius: 9px;
+      font-size: 0.84rem;
+      padding: 10px 16px;
+      border-radius: 10px;
       cursor: pointer;
-      font-size: 0.85rem;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      transition: transform 0.15s var(--ease-out), background 0.18s ease, box-shadow 0.18s ease;
+      gap: 6px;
+      box-shadow: 0 6px 16px rgba(155, 141, 245, 0.32);
+      transition: transform 0.16s var(--ease), background 0.18s ease;
     }
-    .btn-primary:hover {
-      background: var(--accent-hover);
-      box-shadow: 0 6px 16px rgba(13, 148, 136, 0.25);
-    }
-    .btn-primary:active { transform: scale(0.97); }
-
-    .spin { display: inline-block; transition: transform 0.4s ease; }
-    .spinning .spin { animation: spin360 0.8s linear infinite; }
+    .btn-sync:hover { background: #8574eb; transform: translateY(-1px); }
+    .btn-sync:active { transform: scale(0.97); }
+    .spinning .rot { display: inline-block; animation: spin360 0.8s linear infinite; }
     @keyframes spin360 { to { transform: rotate(360deg); } }
 
-    .sync-meta {
+    /* Sections */
+    .sec-head {
       display: flex;
-      align-items: center;
-      gap: 9px;
-      font-size: 0.8rem;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
+      align-items: baseline;
+      justify-content: space-between;
+      margin: 18px 0 4px;
     }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; }
-    .dot.syncing { background: var(--accent); }
-    .dot.error { background: var(--err); }
+    .sec-head h2 { font-size: 1rem; font-weight: 700; color: var(--text); }
+    .sec-head span { font-size: 0.78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .sec-sub { font-size: 0.78rem; color: var(--muted); margin-bottom: 12px; }
 
-    .content { padding: 18px 22px 36px; }
+    .card-stack { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
 
-    /* Column Header Strip */
-    .col-header {
-      display: grid;
-      grid-template-columns: 92px 1.6fr 1fr 1fr 1fr 116px;
-      gap: 12px;
-      padding: 10px 18px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    .sort-btn {
-      border: 0;
-      background: transparent;
-      color: inherit;
-      font: inherit;
-      text-transform: inherit;
-      letter-spacing: inherit;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 0;
-    }
-    .sort-btn:hover { color: var(--accent-hover); }
-
-    /* Card Rows */
-    .rows { display: flex; flex-direction: column; gap: 10px; }
-
-    .row-card {
-      background: var(--card-bg);
+    .item-card {
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px 18px;
       display: grid;
-      grid-template-columns: 92px 1.6fr 1fr 1fr 1fr 116px;
-      gap: 12px;
+      grid-template-columns: 16px 1.55fr 1fr 1fr auto 96px;
+      gap: 14px;
       align-items: center;
       cursor: pointer;
+      box-shadow: 0 4px 14px rgba(36, 50, 66, 0.04);
       opacity: 0;
-      transform: translateY(10px);
-      animation: rowEnter 0.42s var(--ease-out) forwards;
+      transform: translateY(8px);
+      animation: cardIn 0.38s var(--ease) forwards;
       animation-delay: var(--d, 0ms);
-      transition: transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out), border-color 0.2s ease;
+      transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), border-color 0.2s ease;
     }
-    @keyframes rowEnter {
+    @keyframes cardIn {
       to { opacity: 1; transform: translateY(0); }
     }
-    .row-card:hover {
+    .item-card:hover {
       transform: translateY(-2px);
-      box-shadow: 0 10px 24px rgba(28, 40, 51, 0.08);
-      border-color: #99f6e4;
+      box-shadow: 0 10px 24px rgba(36, 50, 66, 0.08);
+      border-color: #d4cdfc;
     }
 
-    /* Semi-circle Gauge */
-    .gauge {
-      width: 68px;
-      height: 42px;
-      position: relative;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
     }
-    .gauge svg { width: 68px; height: 42px; overflow: visible; }
-    .gauge-arc {
-      stroke-dasharray: 88;
-      stroke-dashoffset: var(--target-offset, 0);
-      transition: stroke-dashoffset 0.75s var(--ease-out);
-    }
-    .gauge span {
-      position: relative;
-      font-size: 0.68rem;
-      font-weight: 800;
-      margin-bottom: 2px;
-      letter-spacing: 0.35px;
-    }
+    .status-dot.ok { background: var(--mint); box-shadow: 0 0 0 4px rgba(69, 196, 176, 0.18); }
+    .status-dot.loan { background: var(--warn); box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.18); }
 
-    .title-link { color: #0f766e; font-weight: 700; font-size: 0.92rem; }
-    .cat-tag {
-      display: inline-block;
-      margin-left: 6px;
+    .card-title { font-weight: 700; font-size: 0.9rem; color: var(--text); }
+    .card-cat {
       font-size: 0.7rem;
-      font-weight: 600;
-      color: var(--muted);
-      background: #f1f5f9;
-      padding: 1px 7px;
+      font-weight: 700;
+      color: #6555d8;
+      background: var(--lavender-soft);
+      padding: 2px 7px;
       border-radius: 999px;
+      margin-left: 6px;
     }
-    .sub-line {
+    .card-note {
+      font-size: 0.77rem;
       color: var(--muted);
-      font-size: 0.78rem;
-      margin-top: 4px;
+      margin-top: 3px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .cell-val { font-weight: 700; font-size: 0.87rem; color: var(--text); font-variant-numeric: tabular-nums; }
-    .cell-sub { color: var(--muted); font-size: 0.74rem; margin-top: 2px; }
+    .meta-val { font-size: 0.84rem; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+    .meta-lbl { font-size: 0.7rem; color: var(--muted); }
 
-    .status-pill {
-      display: inline-block;
-      padding: 5px 11px;
-      border-radius: 999px;
+    .pill-copy {
+      border: 1px solid var(--border);
+      background: var(--canvas);
+      color: var(--text);
       font-size: 0.74rem;
-      font-weight: 700;
-      text-align: center;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
     }
-    .status-pill.ok { background: var(--ok-soft); color: var(--ok); }
-    .status-pill.loan { background: var(--warn-soft); color: var(--warn); }
+    .pill-copy:hover {
+      background: var(--lavender-soft);
+      border-color: var(--lavender);
+      color: #5b4ad6;
+    }
+
+    .badge-state {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .badge-state.ok { background: #dcfce7; color: #15803d; }
+    .badge-state.loan { background: #fef3c7; color: #b45309; }
 
     /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(28, 40, 51, 0.52);
-      backdrop-filter: blur(5px);
+      background: rgba(36, 50, 66, 0.45);
+      backdrop-filter: blur(4px);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 50;
+      z-index: 60;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      background: #ffffff;
+      background: var(--card);
       border-radius: 16px;
       width: 100%;
-      max-width: 580px;
+      max-width: 560px;
       padding: 22px;
-      box-shadow: 0 24px 55px rgba(20, 29, 38, 0.24);
-      border: 1px solid var(--border);
-      animation: modalPop 0.26s var(--ease-out);
+      box-shadow: 0 24px 60px rgba(36, 50, 66, 0.25);
+      animation: pop 0.24s var(--ease);
     }
-    @keyframes modalPop {
+    @keyframes pop {
       from { opacity: 0; transform: translateY(10px) scale(0.98); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
-    .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 16px; }
-    .m-box {
-      background: #f5f8fa;
+    .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+    .m-item {
+      background: var(--canvas);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px 12px;
@@ -404,142 +466,140 @@
       align-items: center;
       gap: 8px;
     }
-    .m-box small { display: block; color: var(--muted); font-size: 0.72rem; }
-    .m-box strong { font-size: 0.85rem; word-break: break-word; color: var(--text); }
-    .copy-btn {
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--accent-hover);
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 6px;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .copy-btn:hover { background: var(--accent-soft); }
+    .m-item small { display: block; font-size: 0.7rem; color: var(--muted); }
+    .m-item strong { font-size: 0.84rem; word-break: break-word; }
 
-    /* Toast */
     .toast {
       position: fixed;
-      right: 22px;
-      bottom: 22px;
-      background: #1c2833;
-      color: #f8fafc;
+      right: 24px;
+      bottom: 24px;
+      background: var(--rail-bg);
+      color: #fff;
       padding: 10px 16px;
       border-radius: 10px;
       font-size: 0.82rem;
       font-weight: 600;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
-      transform: translateY(16px);
       opacity: 0;
+      transform: translateY(14px);
       pointer-events: none;
-      transition: transform 0.25s var(--ease-out), opacity 0.25s ease;
+      transition: 0.25s var(--ease);
       z-index: 80;
     }
-    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.show { opacity: 1; transform: translateY(0); }
 
     footer {
-      padding: 10px 22px 22px;
+      margin-top: auto;
+      padding: 12px 28px 22px;
       text-align: right;
+      font-size: 0.76rem;
       color: var(--muted);
-      font-size: 0.78rem;
     }
 
-    @media (max-width: 960px) {
-      aside { width: 72px; }
-      .brand-box div, .nav-label, .sidebar-foot { display: none; }
-      .col-header { display: none; }
-      .row-card { grid-template-columns: 74px 1fr auto; }
-      .row-card > div:nth-child(n+3):nth-child(-n+5) { display: none; }
+    @media (max-width: 980px) {
+      body { padding: 0; }
+      .app-shell { border-radius: 0; min-height: 100vh; }
+      .item-card { grid-template-columns: 14px 1fr auto; }
+      .item-card > div:nth-child(3),
+      .item-card > div:nth-child(4) { display: none; }
     }
   </style>
 </head>
 <body>
-  <aside>
-    <div class="brand-box">
-      <div class="logo-badge">U</div>
-      <div>
-        <strong>UMKB DBKL</strong>
-        <small>Inventori Live</small>
-      </div>
-    </div>
-    <nav class="nav-list" id="sidebarNav">
-      <div class="nav-indicator" id="navIndicator"></div>
-      <button class="nav-item active" data-cat="ALL">
-        <span class="nav-label">Semua Aset</span>
-        <span class="nav-count" id="cntAll">0</span>
-      </button>
-      <button class="nav-item" data-cat="Laptop">
-        <span class="nav-label">Laptop</span>
-        <span class="nav-count" id="cntLaptop">0</span>
-      </button>
-      <button class="nav-item" data-cat="Router 5G">
-        <span class="nav-label">Router 5G</span>
-        <span class="nav-count" id="cntRouter">0</span>
-      </button>
-      <button class="nav-item" data-cat="eZpay">
-        <span class="nav-label">Handheld eZpay</span>
-        <span class="nav-count" id="cntEzpay">0</span>
-      </button>
-      <button class="nav-item" data-cat="DIPINJAM">
-        <span class="nav-label">Sedang Dipinjam</span>
-        <span class="nav-count" id="cntLoan">0</span>
-      </button>
-    </nav>
-    <div class="sidebar-foot">
-      <div>Sumber: 3 DB</div>
-      <div id="sideSummary">Tersedia: - | Pinjam: -</div>
-    </div>
-  </aside>
-
-  <div class="main-wrap">
-    <div class="topbar">
-      <div class="search-group">
-        <div class="search-box">
-          <input id="searchInput" type="search" placeholder="Cari Terminal, Host, S/N, IMEI atau Peminjam..." />
-          <span class="kbd-hint">/</span>
-        </div>
-        <select id="statusFilter">
-          <option value="ALL">Semua Status</option>
-          <option value="TERSEDIA">Tersedia</option>
-          <option value="DIPINJAM">Sedang Dipinjam</option>
-        </select>
-        <button class="btn-primary" id="btnRefresh">
-          <span class="spin">↻</span> Sync
+  <div class="app-shell">
+    <aside>
+      <div class="rail-brand">DB</div>
+      <nav class="rail-nav" id="railNav">
+        <button class="rail-btn active" data-view="ALL">
+          <span class="rail-icon">◈</span>
+          <span>Semua</span>
         </button>
+        <button class="rail-btn" data-view="LOAN">
+          <span class="rail-icon">◷</span>
+          <span>Pinjaman</span>
+        </button>
+        <button class="rail-btn" data-view="READY">
+          <span class="rail-icon">✓</span>
+          <span>Tersedia</span>
+        </button>
+        <button class="rail-btn" data-view="SOURCES">
+          <span class="rail-icon">⊞</span>
+          <span>3 DB</span>
+        </button>
+      </nav>
+      <div class="rail-foot">
+        <div>UMKB</div>
+        <div id="railCounts">0/0</div>
       </div>
-      <div class="sync-meta">
-        <span class="dot syncing" id="syncDot"></span>
-        <span id="syncText">Menyambung...</span>
-      </div>
-      <div class="sync-progress"><i id="syncBar"></i></div>
-    </div>
+    </aside>
 
-    <div class="content">
-      <div class="col-header">
-        <div>Indikator</div>
-        <div><button class="sort-btn" data-sort="id">ID / Perkakasan ↕</button></div>
-        <div><button class="sort-btn" data-sort="reg">Daftar / Tel ↕</button></div>
-        <div><button class="sort-btn" data-sort="sn">Siri Aset / S/N ↕</button></div>
-        <div>IMEI / Spesifikasi</div>
-        <div><button class="sort-btn" data-sort="status">Status ↕</button></div>
-      </div>
-      <div class="rows" id="rowsContainer">
-        <div class="row-card" style="grid-template-columns:1fr;text-align:center;color:var(--muted);opacity:1;transform:none;animation:none;">
-          Memuatkan data masa nyata dari 3 DB...
+    <div class="workspace">
+      <header class="top-strip">
+        <div class="day-tabs" id="catTabs">
+          <button class="day-tab active" data-cat="ALL"><strong>Semua</strong><span id="tAll">0 aset</span></button>
+          <button class="day-tab" data-cat="Laptop"><strong>Laptop</strong><span id="tLaptop">0 unit</span></button>
+          <button class="day-tab" data-cat="Router 5G"><strong>Router 5G</strong><span id="tRouter">0 unit</span></button>
+          <button class="day-tab" data-cat="eZpay"><strong>eZpay</strong><span id="tEzpay">0 unit</span></button>
+          <button class="day-tab" data-cat="DIPINJAM"><strong>Dipinjam</strong><span id="tLoan">0 aktif</span></button>
         </div>
-      </div>
-    </div>
+        <div class="top-right">
+          <div class="sync-chip">
+            <span class="dot syncing" id="syncDot"></span>
+            <span id="syncText">Sync 3 DB...</span>
+          </div>
+          <div class="avatar-pill" title="UMKB DBKL">ZN</div>
+        </div>
+      </header>
+      <div class="sync-bar"><i id="syncBar"></i></div>
 
-    <footer>create by JnolAi</footer>
+      <main class="body-pad">
+        <div class="hero-row">
+          <div>
+            <h1>Bagaimana Perkakasan UMKB Digunakan?</h1>
+            <p>Jadual status aset masa nyata daripada 3 DB (Laptop, Router 5G &amp; Handheld eZpay)</p>
+          </div>
+          <div class="stat-pair">
+            <div><small>Tersedia</small><strong id="hAvail" style="color:var(--ok)">-</strong></div>
+            <div><small>Dipinjam</small><strong id="hLoan" style="color:var(--warn)">-</strong></div>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="search-wrap">
+            <input id="searchInput" type="search" placeholder="Cari Terminal, Host, S/N, IMEI atau Peminjam..." />
+            <span class="kbd">/</span>
+          </div>
+          <select id="statusFilter">
+            <option value="ALL">Semua Status</option>
+            <option value="TERSEDIA">Tersedia</option>
+            <option value="DIPINJAM">Sedang Dipinjam</option>
+          </select>
+          <button class="btn-sync" id="btnRefresh"><span class="rot">↻</span> Kemaskini DB</button>
+        </div>
+
+        <div class="sec-head">
+          <h2>Sedang Dipinjam &amp; Perlu Perhatian</h2>
+          <span id="loanSecCount">0 rekod</span>
+        </div>
+        <div class="sec-sub">Senarai aset aktif yang sedang berada di tangan peminjam atau jabatan.</div>
+        <div class="card-stack" id="loanCards"></div>
+
+        <div class="sec-head">
+          <h2>Aset Tersedia untuk Pinjaman</h2>
+          <span id="availSecCount">0 rekod</span>
+        </div>
+        <div class="sec-sub">Klik mana-mana kad untuk lihat butiran penuh atau salin nombor siri.</div>
+        <div class="card-stack" id="availCards"></div>
+      </main>
+
+      <footer>create by JnolAi</footer>
+    </div>
   </div>
 
   <div class="modal-backdrop" id="modalBackdrop">
     <div class="modal">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <h3 id="modalTitle">Butiran Aset</h3>
-        <button class="btn-primary" id="btnCloseModal">Tutup</button>
+        <button class="btn-sync" id="btnCloseModal">Tutup</button>
       </div>
       <div class="modal-grid" id="modalGrid"></div>
     </div>
@@ -556,13 +616,12 @@
 
     const SYNC_MS = 30000;
     let assets = [];
-    let activeFilter = "ALL";
-    let sortKey = "";
-    let sortAsc = true;
+    let activeCat = "ALL";
+    let activeRail = "ALL";
     let lastSyncAt = Date.now();
     let toastTimer = null;
 
-    const val = (cell) => (cell && cell.v !== null && cell.v !== undefined ? String(cell.v).trim() : "");
+    const val = (c) => (c && c.v !== null && c.v !== undefined ? String(c.v).trim() : "");
     const isLoaned = (s) => (s || "").toLowerCase().includes("pinjam");
 
     function showToast(msg) {
@@ -573,37 +632,15 @@
       toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
     }
 
-    function moveIndicator() {
-      const active = document.querySelector(".nav-item.active");
-      const ind = document.getElementById("navIndicator");
-      if (!active || !ind) return;
-      ind.style.transform = `translateY(${active.offsetTop - 12}px)`;
-    }
-
-    function animateCounter(el, target) {
-      const start = Number(el.textContent) || 0;
-      if (start === target) return;
-      const t0 = performance.now();
-      const dur = 420;
-      const step = (now) => {
-        const p = Math.min((now - t0) / dur, 1);
-        const eased = 1 - Math.pow(1 - p, 3);
-        el.textContent = Math.round(start + (target - start) * eased);
-        if (p < 1) requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-    }
-
     async function fetchDbRows(dbId, tabName) {
       const url = `https://docs.google.com/spreadsheets/d/${dbId}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(tabName)}&_=${Date.now()}`;
       const res = await fetch(url, { cache: "no-store" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const text = await res.text();
-      const jsonStr = text.substring(text.indexOf("{"), text.lastIndexOf("}") + 1);
-      return JSON.parse(jsonStr).table.rows || [];
+      return JSON.parse(text.substring(text.indexOf("{"), text.lastIndexOf("}") + 1)).table.rows || [];
     }
 
-    function parseLaptopRows(rows) {
+    function parseLaptop(rows) {
       return rows.map(r => r.c || [])
         .filter(c => val(c[1]) && val(c[1]).toUpperCase() !== "ID KOMPUTER / HOST")
         .map(c => ({
@@ -612,7 +649,7 @@
         }));
     }
 
-    function parseRouterRows(rows) {
+    function parseRouter(rows) {
       return rows.map(r => r.c || [])
         .filter(c => val(c[1]) && val(c[1]).toUpperCase() !== "TAGGING ID")
         .map(c => ({
@@ -621,7 +658,7 @@
         }));
     }
 
-    function parseEzpayRows(rows) {
+    function parseEzpay(rows) {
       return rows.map(r => r.c || [])
         .filter(c => val(c[1]) && val(c[1]).toUpperCase() !== "TERMINAL")
         .map(c => ({
@@ -631,86 +668,94 @@
         }));
     }
 
-    function gaugeHTML(loaned) {
-      const pct = loaned ? 0.35 : 1;
-      const color = loaned ? "#b45309" : "#15803d";
-      const offset = (88 * (1 - pct)).toFixed(1);
+    function updateStats() {
+      const total = assets.length;
+      const loan = assets.filter(a => isLoaned(a.status)).length;
+      const avail = total - loan;
+      document.getElementById("tAll").textContent = `${total} aset`;
+      document.getElementById("tLaptop").textContent = `${assets.filter(a => a.cat === "Laptop").length} unit`;
+      document.getElementById("tRouter").textContent = `${assets.filter(a => a.cat === "Router 5G").length} unit`;
+      document.getElementById("tEzpay").textContent = `${assets.filter(a => a.cat === "eZpay").length} unit`;
+      document.getElementById("tLoan").textContent = `${loan} aktif`;
+      document.getElementById("hAvail").textContent = avail;
+      document.getElementById("hLoan").textContent = loan;
+      document.getElementById("railCounts").textContent = `${avail}/${total}`;
+    }
+
+    function cardHTML(a, idx) {
+      const loaned = isLoaned(a.status);
+      const delay = Math.min(idx * 24, 340);
       return `
-        <div class="gauge">
-          <svg viewBox="0 0 68 38">
-            <path d="M 6 34 A 28 28 0 0 1 62 34" fill="none" stroke="#dce5ec" stroke-width="6" stroke-linecap="round"/>
-            <path class="gauge-arc" style="--target-offset:${offset}" d="M 6 34 A 28 28 0 0 1 62 34" fill="none" stroke="${color}" stroke-width="6" stroke-linecap="round"/>
-          </svg>
-          <span style="color:${color}">${loaned ? "LOAN" : "READY"}</span>
+        <div class="item-card" data-uid="${encodeURIComponent(a.cat + '|' + a.id + '|' + a.sn)}" style="--d:${delay}ms">
+          <span class="status-dot ${loaned ? "loan" : "ok"}"></span>
+          <div>
+            <div class="card-title">${a.id}<span class="card-cat">${a.cat}</span></div>
+            <div class="card-note">${a.note}</div>
+          </div>
+          <div><div class="meta-val">${a.reg}</div><div class="meta-lbl">Daftar / Tel</div></div>
+          <div><div class="meta-val">${a.sn}</div><div class="meta-lbl">${a.meta}</div></div>
+          <button class="pill-copy" data-copy="${a.sn.replace(/"/g, "&quot;")}">Salin S/N</button>
+          <span class="badge-state ${loaned ? "loan" : "ok"}">${loaned ? "Dipinjam" : "Tersedia"}</span>
         </div>
       `;
     }
 
-    function updateSidebarCounts() {
-      const total = assets.length;
-      const loan = assets.filter(a => isLoaned(a.status)).length;
-      const avail = total - loan;
-      animateCounter(document.getElementById("cntAll"), total);
-      animateCounter(document.getElementById("cntLaptop"), assets.filter(a => a.cat === "Laptop").length);
-      animateCounter(document.getElementById("cntRouter"), assets.filter(a => a.cat === "Router 5G").length);
-      animateCounter(document.getElementById("cntEzpay"), assets.filter(a => a.cat === "eZpay").length);
-      animateCounter(document.getElementById("cntLoan"), loan);
-      document.getElementById("sideSummary").textContent = `Tersedia: ${avail} | Pinjam: ${loan}`;
-    }
-
-    function renderRows() {
+    function renderCards() {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const st = document.getElementById("statusFilter").value;
-      const wrap = document.getElementById("rowsContainer");
 
-      let filtered = assets.filter(a => {
+      const filtered = assets.filter(a => {
         const loaned = isLoaned(a.status);
-        const matchNav =
-          activeFilter === "ALL" ||
-          (activeFilter === "DIPINJAM" && loaned) ||
-          a.cat === activeFilter;
+        const matchCat =
+          activeCat === "ALL" ||
+          (activeCat === "DIPINJAM" && loaned) ||
+          a.cat === activeCat;
+        const matchRail =
+          activeRail === "ALL" ||
+          activeRail === "SOURCES" ||
+          (activeRail === "LOAN" && loaned) ||
+          (activeRail === "READY" && !loaned);
         const matchStatus =
           st === "ALL" ||
           (st === "TERSEDIA" && !loaned) ||
           (st === "DIPINJAM" && loaned);
         const blob = `${a.cat} ${a.id} ${a.reg} ${a.sn} ${a.meta} ${a.status} ${a.note}`.toLowerCase();
-        return matchNav && matchStatus && (!q || blob.includes(q));
+        return matchCat && matchRail && matchStatus && (!q || blob.includes(q));
       });
 
-      if (sortKey) {
-        filtered = [...filtered].sort((a, b) => {
-          const cmp = String(a[sortKey] || "").localeCompare(String(b[sortKey] || ""), "ms");
-          return sortAsc ? cmp : -cmp;
+      const loans = filtered.filter(a => isLoaned(a.status));
+      const avails = filtered.filter(a => !isLoaned(a.status));
+
+      document.getElementById("loanSecCount").textContent = `${loans.length} rekod`;
+      document.getElementById("availSecCount").textContent = `${avails.length} rekod`;
+
+      document.getElementById("loanCards").innerHTML =
+        loans.map((a, i) => cardHTML(a, i)).join("") ||
+        `<div class="item-card" style="grid-template-columns:1fr;opacity:1;transform:none;animation:none;color:var(--muted);">Tiada pinjaman aktif bagi tapisan ini.</div>`;
+
+      document.getElementById("availCards").innerHTML =
+        avails.map((a, i) => cardHTML(a, i)).join("") ||
+        `<div class="item-card" style="grid-template-columns:1fr;opacity:1;transform:none;animation:none;color:var(--muted);">Tiada aset tersedia bagi tapisan ini.</div>`;
+
+      document.querySelectorAll(".item-card[data-uid]").forEach(card => {
+        const uid = decodeURIComponent(card.dataset.uid);
+        const item = assets.find(x => `${x.cat}|${x.id}|${x.sn}` === uid);
+        card.addEventListener("click", () => openModal(item));
+      });
+
+      document.querySelectorAll(".pill-copy").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          navigator.clipboard?.writeText(btn.dataset.copy);
+          showToast(`S/N disalin: ${btn.dataset.copy}`);
         });
-      }
-
-      wrap.innerHTML = filtered.map((a, idx) => {
-        const loaned = isLoaned(a.status);
-        const delay = Math.min(idx * 22, 360);
-        return `
-          <div class="row-card" data-idx="${idx}" style="--d:${delay}ms">
-            ${gaugeHTML(loaned)}
-            <div>
-              <div class="title-link">${a.id}<span class="cat-tag">${a.cat}</span></div>
-              <div class="sub-line">${a.note}</div>
-            </div>
-            <div><div class="cell-val">${a.reg}</div><div class="cell-sub">Daftar / Tel</div></div>
-            <div><div class="cell-val">${a.sn}</div><div class="cell-sub">Siri Aset / S/N</div></div>
-            <div><div class="cell-val">${a.meta}</div><div class="cell-sub">Spesifikasi</div></div>
-            <div><span class="status-pill ${loaned ? "loan" : "ok"}">${loaned ? "Dipinjam" : "Tersedia"}</span></div>
-          </div>
-        `;
-      }).join("") || `<div class="row-card" style="grid-template-columns:1fr;text-align:center;color:var(--muted);opacity:1;transform:none;animation:none;">Tiada rekod sepadan.</div>`;
-
-      wrap.querySelectorAll(".row-card[data-idx]").forEach(el => {
-        el.addEventListener("click", () => openModal(filtered[Number(el.dataset.idx)]));
       });
     }
 
     function openModal(item) {
       if (!item) return;
       document.getElementById("modalTitle").textContent = `${item.cat} — ${item.id}`;
-      const fields = [
+      const rows = [
         ["Kategori", item.cat],
         ["ID / Terminal", item.id],
         ["Daftar / Tel", item.reg],
@@ -720,74 +765,71 @@
         ["Catatan", item.note]
       ];
       const grid = document.getElementById("modalGrid");
-      grid.innerHTML = fields.map(([k, v], i) => `
-        <div class="m-box" ${i === fields.length - 1 ? 'style="grid-column:1/-1;"' : ""}>
+      grid.innerHTML = rows.map(([k, v], i) => `
+        <div class="m-item" ${i === rows.length - 1 ? 'style="grid-column:1/-1;"' : ""}>
           <div><small>${k}</small><strong>${v}</strong></div>
-          <button class="copy-btn" data-copy="${v.replace(/"/g, "&quot;")}">Salin</button>
+          <button class="pill-copy" data-copy="${v.replace(/"/g, "&quot;")}">Salin</button>
         </div>
       `).join("");
-
-      grid.querySelectorAll(".copy-btn").forEach(btn => {
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          navigator.clipboard?.writeText(btn.dataset.copy);
-          showToast("Maklumat disalin");
-        });
-      });
-
+      grid.querySelectorAll(".pill-copy").forEach(b => b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        navigator.clipboard?.writeText(b.dataset.copy);
+        showToast("Maklumat disalin");
+      }));
       document.getElementById("modalBackdrop").classList.add("open");
     }
 
     async function loadData() {
       const btn = document.getElementById("btnRefresh");
       const dot = document.getElementById("syncDot");
-      const syncText = document.getElementById("syncText");
+      const txt = document.getElementById("syncText");
       btn.classList.add("spinning");
       dot.className = "dot syncing";
-      syncText.textContent = "Menyegerak 3 DB...";
+      txt.textContent = "Sync 3 DB...";
       try {
         const [lp, rt, ez] = await Promise.all([
           fetchDbRows(DB_SOURCES[0].id, DB_SOURCES[0].tab),
           fetchDbRows(DB_SOURCES[1].id, DB_SOURCES[1].tab),
           fetchDbRows(DB_SOURCES[2].id, DB_SOURCES[2].tab)
         ]);
-        assets = [...parseLaptopRows(lp), ...parseRouterRows(rt), ...parseEzpayRows(ez)];
+        assets = [...parseLaptop(lp), ...parseRouter(rt), ...parseEzpay(ez)];
         lastSyncAt = Date.now();
-        const now = new Date(lastSyncAt).toLocaleTimeString("ms-MY", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
         dot.className = "dot";
-        syncText.textContent = `Live • ${now}`;
+        txt.textContent = `Live • ${new Date(lastSyncAt).toLocaleTimeString("ms-MY", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`;
       } catch (e) {
         dot.className = "dot error";
-        syncText.textContent = "Ralat sambungan DB";
+        txt.textContent = "Ralat DB";
         console.error(e);
       } finally {
         btn.classList.remove("spinning");
       }
-      updateSidebarCounts();
-      renderRows();
+      updateStats();
+      renderCards();
     }
 
-    document.getElementById("sidebarNav").addEventListener("click", (e) => {
-      const btn = e.target.closest(".nav-item");
+    document.getElementById("catTabs").addEventListener("click", (e) => {
+      const tab = e.target.closest(".day-tab");
+      if (!tab) return;
+      document.querySelectorAll(".day-tab").forEach(t => t.classList.remove("active"));
+      tab.classList.add("active");
+      activeCat = tab.dataset.cat;
+      renderCards();
+    });
+
+    document.getElementById("railNav").addEventListener("click", (e) => {
+      const btn = e.target.closest(".rail-btn");
       if (!btn) return;
-      document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".rail-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
-      activeFilter = btn.dataset.cat;
-      moveIndicator();
-      renderRows();
+      activeRail = btn.dataset.view;
+      if (activeRail === "SOURCES") {
+        showToast("3 DB aktif: Laptop, Router 5G & eZpay");
+      }
+      renderCards();
     });
 
-    document.querySelectorAll(".sort-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const k = btn.dataset.sort;
-        if (sortKey === k) sortAsc = !sortAsc;
-        else { sortKey = k; sortAsc = true; }
-        renderRows();
-      });
-    });
-
-    document.getElementById("searchInput").addEventListener("input", renderRows);
-    document.getElementById("statusFilter").addEventListener("change", renderRows);
+    document.getElementById("searchInput").addEventListener("input", renderCards);
+    document.getElementById("statusFilter").addEventListener("change", renderCards);
     document.getElementById("btnRefresh").addEventListener("click", loadData);
     document.getElementById("btnCloseModal").addEventListener("click", () => document.getElementById("modalBackdrop").classList.remove("open"));
     document.getElementById("modalBackdrop").addEventListener("click", (e) => {
@@ -808,8 +850,6 @@
       document.getElementById("syncBar").style.width = `${(elapsed / SYNC_MS) * 100}%`;
     }, 200);
 
-    moveIndicator();
-    window.addEventListener("resize", moveIndicator);
     loadData();
     setInterval(loadData, SYNC_MS);
   </script>
