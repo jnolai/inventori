@@ -260,7 +260,7 @@
     /* Middle Analytics Grid */
     .mid-grid {
       display: grid;
-      grid-template-columns: 220px 1.25fr 1fr;
+      grid-template-columns: 220px 1.35fr 1fr;
       gap: 16px;
     }
     .mid-grid h3 { font-size: 0.92rem; font-weight: 700; margin-bottom: 12px; }
@@ -272,15 +272,33 @@
     .db-stat-big strong { display: block; font-size: 2rem; font-weight: 800; color: var(--accent); }
     .db-stat-big span { font-size: 0.78rem; color: var(--muted); }
 
-    .donut-wrap {
+    /* Stacked Health Per DB */
+    .stack-list { display: flex; flex-direction: column; gap: 12px; }
+    .stack-item .stack-top {
       display: flex;
-      align-items: center;
-      justify-content: space-around;
-      gap: 14px;
-      flex-wrap: wrap;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      margin-bottom: 5px;
     }
-    .legend-row { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; margin: 8px 0; }
-    .swatch { width: 12px; height: 12px; border-radius: 3px; }
+    .stack-item .stack-top strong { font-weight: 700; }
+    .stack-item .stack-top span { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .stack-bar {
+      height: 12px;
+      border-radius: 999px;
+      background: var(--panel);
+      overflow: hidden;
+      display: flex;
+    }
+    .seg-avail {
+      background: linear-gradient(90deg, var(--rail), var(--mint));
+      height: 100%;
+      transition: width 0.65s var(--ease);
+    }
+    .seg-loan {
+      background: var(--warn);
+      height: 100%;
+      transition: width 0.65s var(--ease);
+    }
 
     .bar-row { margin-bottom: 10px; }
     .bar-meta { display: flex; justify-content: space-between; font-size: 0.78rem; margin-bottom: 4px; }
@@ -292,11 +310,6 @@
       border-radius: 999px;
       transition: width 0.65s var(--ease);
     }
-
-    /* Trend Card */
-    .trend-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .trend-head h3 { font-size: 0.92rem; font-weight: 700; }
-    .trend-head span { font-size: 0.78rem; color: var(--muted); }
 
     /* Asset List */
     .list-toolbar {
@@ -315,7 +328,7 @@
       padding: 7px 10px;
       font-size: 0.82rem;
     }
-    .asset-rows { display: flex; flex-direction: column; gap: 8px; max-height: 430px; overflow-y: auto; }
+    .asset-rows { display: flex; flex-direction: column; gap: 8px; max-height: 450px; overflow-y: auto; }
     .asset-row {
       display: grid;
       grid-template-columns: 1.4fr 1fr 1fr auto 96px;
@@ -462,18 +475,8 @@
           </div>
 
           <div class="card">
-            <h3>Inventory Values</h3>
-            <div class="donut-wrap">
-              <svg width="126" height="126" viewBox="0 0 126 126">
-                <circle cx="63" cy="63" r="46" fill="none" stroke="#dce8ee" stroke-width="18"/>
-                <circle id="donutAvail" cx="63" cy="63" r="46" fill="none" stroke="#235266" stroke-width="18"
-                  stroke-dasharray="0 289" transform="rotate(-90 63 63)" style="transition:stroke-dasharray 0.7s var(--ease)"/>
-              </svg>
-              <div>
-                <div class="legend-row"><span class="swatch" style="background:#235266"></span><span id="legAvail">Tersedia: 0%</span></div>
-                <div class="legend-row"><span class="swatch" style="background:#dce8ee"></span><span id="legLoan">Dipinjam: 0%</span></div>
-              </div>
-            </div>
+            <h3>Ketersediaan vs Pinjaman (Per DB)</h3>
+            <div class="stack-list" id="dbHealthList"></div>
           </div>
 
           <div class="card">
@@ -491,18 +494,6 @@
               <div class="bar-track"><div class="bar-fill" id="bLp"></div></div>
             </div>
           </div>
-        </section>
-
-        <section class="card">
-          <div class="trend-head">
-            <h3>Ketersediaan vs Pinjaman Mengikut DB</h3>
-            <span>Masa nyata</span>
-          </div>
-          <svg id="trendSvg" viewBox="0 0 600 120" style="width:100%;height:120px;">
-            <line x1="20" y1="100" x2="580" y2="100" stroke="#d4e2e8" stroke-width="1"/>
-            <path id="trendArea" fill="rgba(46,169,150,0.18)"/>
-            <path id="trendLine" fill="none" stroke="#235266" stroke-width="3" stroke-linecap="round"/>
-          </svg>
         </section>
 
         <section class="card">
@@ -583,9 +574,7 @@
       const lp = assets.filter(a => a.cat === "Laptop").length;
       const rt = assets.filter(a => a.cat === "Router 5G").length;
       const ez = assets.filter(a => a.cat === "eZpay").length;
-
       const pctAvail = total ? Math.round((avail / total) * 100) : 0;
-      const pctLoan = total ? 100 - pctAvail : 0;
 
       document.getElementById("kTotal").textContent = total;
       document.getElementById("kAvail").textContent = avail;
@@ -599,10 +588,23 @@
       document.getElementById("bEzpay").textContent = ez;
       document.getElementById("bLoan").textContent = loan;
 
-      const circ = 2 * Math.PI * 46;
-      document.getElementById("donutAvail").setAttribute("stroke-dasharray", `${(pctAvail / 100) * circ} ${circ}`);
-      document.getElementById("legAvail").textContent = `Tersedia: ${pctAvail}% (${avail})`;
-      document.getElementById("legLoan").textContent = `Dipinjam: ${pctLoan}% (${loan})`;
+      const groups = ["eZpay", "Router 5G", "Laptop"].map(cat => {
+        const list = assets.filter(a => a.cat === cat);
+        const l = list.filter(a => isLoaned(a.status)).length;
+        const av = list.length - l;
+        const avPct = list.length ? (av / list.length) * 100 : 0;
+        const lPct = list.length ? (l / list.length) * 100 : 0;
+        return `
+          <div class="stack-item">
+            <div class="stack-top"><strong>${cat}</strong><span>${av} tersedia • ${l} dipinjam</span></div>
+            <div class="stack-bar">
+              <div class="seg-avail" style="width:${avPct}%"></div>
+              <div class="seg-loan" style="width:${lPct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("dbHealthList").innerHTML = groups;
 
       const maxCat = Math.max(lp, rt, ez, 1);
       document.getElementById("mEz").textContent = ez;
@@ -611,16 +613,6 @@
       document.getElementById("bEz").style.width = `${(ez / maxCat) * 100}%`;
       document.getElementById("bRt").style.width = `${(rt / maxCat) * 100}%`;
       document.getElementById("bLp").style.width = `${(lp / maxCat) * 100}%`;
-
-      const pts = [
-        [40, 100 - (lp / maxCat) * 65],
-        [210, 100 - (rt / maxCat) * 65],
-        [380, 100 - (ez / maxCat) * 65],
-        [560, 100 - (avail / Math.max(total, 1)) * 75]
-      ];
-      const lineD = pts.map((p, i) => `${i ? "L" : "M"} ${p[0]} ${p[1]}`).join(" ");
-      document.getElementById("trendLine").setAttribute("d", lineD);
-      document.getElementById("trendArea").setAttribute("d", `${lineD} L 560 100 L 40 100 Z`);
     }
 
     function renderRows() {
