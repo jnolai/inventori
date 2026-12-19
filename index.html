@@ -6,552 +6,756 @@
   <title>UMKB Smart Inventory — DBKL</title>
   <style>
     :root {
-      --rail: #235266;
-      --rail-dark: #193c4b;
-      --bg: #d9eaf1;
-      --panel: #eef5f8;
-      --card: #ffffff;
-      --border: #d4e2e8;
-      --text: #1b2d38;
-      --muted: #5d7482;
-      --accent: #235266;
-      --mint: #2ea996;
-      --warn: #d97706;
-      --err: #dc2626;
+      /* Warm Burgundy & Rose-Quartz Palette */
+      --bg-grad: linear-gradient(135deg, #c9988d 0%, #ead3cb 42%, #d4b0a5 100%);
+      --sidebar-bg: rgba(74, 42, 48, 0.88);
+      --sidebar-border: rgba(255, 255, 255, 0.14);
+      --main-glass: rgba(255, 248, 245, 0.72);
+      --card-glass: rgba(255, 252, 250, 0.78);
+      --card-border: rgba(255, 255, 255, 0.65);
+      --hero-grad: linear-gradient(135deg, #5e172c 0%, #8b2640 55%, #b5485d 100%);
+      --accent: #7a1c36;
+      --accent-soft: #f5e1e4;
+      --text: #2a181c;
+      --muted: #6e5258;
+      --ok-bg: #dcfce7;
+      --ok-txt: #15803d;
+      --warn-bg: #fef3c7;
+      --warn-txt: #b45309;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     [data-theme="dark"] {
-      --rail: #102530;
-      --rail-dark: #0a1921;
-      --bg: #0f1d24;
-      --panel: #162933;
-      --card: #1d3440;
-      --border: #2a4757;
-      --text: #ecf5f8;
-      --muted: #93b0be;
-      --accent: #45c4b0;
+      --bg-grad: linear-gradient(135deg, #1b0e12 0%, #2b171d 50%, #1c1114 100%);
+      --sidebar-bg: rgba(32, 17, 22, 0.92);
+      --sidebar-border: rgba(255, 255, 255, 0.08);
+      --main-glass: rgba(38, 21, 26, 0.78);
+      --card-glass: rgba(52, 29, 36, 0.82);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --hero-grad: linear-gradient(135deg, #420e1e 0%, #6e1a32 60%, #8f2d45 100%);
+      --accent: #e06d88;
+      --accent-soft: rgba(224, 109, 136, 0.18);
+      --text: #f9eef0;
+      --muted: #bfa3aa;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
-      background: var(--bg);
+      background: var(--bg-grad);
       color: var(--text);
       min-height: 100vh;
-      padding: 16px;
+      padding: 18px;
       display: flex;
       justify-content: center;
-      transition: background 0.25s ease, color 0.25s ease;
+      background-attachment: fixed;
+      transition: background 0.3s ease, color 0.3s ease;
     }
 
-    .shell {
+    .app-frame {
       width: 100%;
-      max-width: 1360px;
-      background: var(--panel);
-      border-radius: 18px;
-      overflow: hidden;
+      max-width: 1400px;
       display: flex;
-      box-shadow: 0 24px 60px rgba(17, 42, 54, 0.16);
-      border: 1px solid var(--border);
+      gap: 18px;
+      align-items: flex-start;
     }
 
-    /* Sidebar */
+    /* Floating Sidebar */
     aside {
-      width: 228px;
-      background: linear-gradient(180deg, var(--rail) 0%, var(--rail-dark) 100%);
-      color: #e2eef3;
+      width: 240px;
+      background: var(--sidebar-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--sidebar-border);
+      border-radius: 26px;
+      padding: 20px 14px;
+      color: #f4e6e8;
       display: flex;
       flex-direction: column;
       flex-shrink: 0;
-      padding: 22px 0 18px;
+      min-height: calc(100vh - 36px);
+      box-shadow: 0 24px 50px rgba(45, 16, 23, 0.28);
+      position: sticky;
+      top: 18px;
     }
 
-    .profile {
-      text-align: center;
-      padding: 0 16px 22px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 8px 18px;
     }
-    .avatar {
-      width: 72px;
-      height: 72px;
-      border-radius: 50%;
-      margin: 0 auto 10px;
-      background: linear-gradient(135deg, #45c4b0, #8ad6cb);
-      color: #0b262c;
-      font-weight: 800;
-      font-size: 1.4rem;
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #ffffff;
+      color: #7a1c36;
+      font-weight: 900;
+      font-size: 1rem;
       display: grid;
       place-items: center;
-      border: 3px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
     }
-    .profile strong { display: block; font-size: 0.95rem; }
-    .profile small { display: block; font-size: 0.72rem; opacity: 0.78; margin-top: 2px; }
+    .brand strong { display: block; font-size: 0.96rem; letter-spacing: -0.01em; }
+    .brand small { display: block; font-size: 0.7rem; opacity: 0.72; }
 
-    .nav { display: flex; flex-direction: column; gap: 4px; margin-top: 14px; flex: 1; }
-    .nav-btn {
-      position: relative;
+    .side-search {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 18px;
+    }
+    .side-search input {
       border: 0;
       background: transparent;
-      color: #d8e7ed;
-      padding: 12px 18px;
+      color: #fff;
+      font-size: 0.8rem;
+      width: 100%;
+      outline: none;
+    }
+    .side-search input::placeholder { color: rgba(255, 255, 255, 0.55); }
+    .kbd {
+      font-size: 0.65rem;
+      padding: 2px 5px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+
+    .nav-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.52;
+      padding: 8px 10px 4px;
+      font-weight: 700;
+    }
+
+    .nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .nav-btn {
+      border: 0;
+      background: transparent;
+      color: rgba(255, 240, 242, 0.84);
+      padding: 11px 12px;
+      border-radius: 14px;
       text-align: left;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      transition: background 0.18s ease, color 0.18s ease;
+      transition: all 0.2s var(--ease);
     }
-    .nav-btn:hover { background: rgba(255, 255, 255, 0.08); }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
     .nav-btn.active {
-      background: var(--panel);
-      color: var(--text);
-      border-radius: 24px 0 0 24px;
-      margin-left: 12px;
-      padding-left: 18px;
+      background: #ffffff;
+      color: #3a1921;
       font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
     }
     .nav-badge {
-      font-size: 0.72rem;
-      padding: 2px 7px;
+      font-size: 0.7rem;
+      padding: 2px 8px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.16);
       font-variant-numeric: tabular-nums;
     }
-    .nav-btn.active .nav-badge { background: var(--accent); color: #fff; }
+    .nav-btn.active .nav-badge { background: #7a1c36; color: #fff; }
 
     .rail-foot {
-      padding: 14px 18px 0;
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.18);
       font-size: 0.74rem;
-      opacity: 0.78;
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      line-height: 1.45;
+    }
+    .rail-foot .live-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
+      margin-right: 5px;
+      box-shadow: 0 0 8px #4ade80;
     }
 
-    /* Main */
-    .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    /* Main Glass Canvas */
+    .main {
+      flex: 1;
+      min-width: 0;
+      background: var(--main-glass);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--card-border);
+      border-radius: 26px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(56, 20, 29, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
 
+    /* Top Header */
     .topbar {
-      padding: 16px 24px;
       display: flex;
       flex-wrap: wrap;
       gap: 14px;
       align-items: center;
       justify-content: space-between;
     }
-    .greet h1 { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.02em; }
-    .greet p { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
-
+    .greet h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+    .greet p {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
     .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
-    .search-pill {
-      display: flex;
+    .pill-btn {
+      border: 1px solid var(--card-border);
+      background: var(--card-glass);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s var(--ease), background 0.15s ease;
+    }
+    .pill-btn:hover { transform: translateY(-1px); }
+    .pill-btn.dark {
+      background: #231418;
+      color: #fff;
+      border-color: transparent;
+    }
+    [data-theme="dark"] .pill-btn.dark { background: #e06d88; color: #1b0e12; }
+
+    /* Hero + Calendar Row */
+    .hero-row {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 16px;
+    }
+
+    .hero-card {
+      background: var(--hero-grad);
+      color: #fff;
+      border-radius: 22px;
+      padding: 24px 26px;
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 18px;
       align-items: center;
-      background: var(--card);
-      border: 1px solid var(--border);
+      box-shadow: 0 18px 36px rgba(94, 23, 44, 0.28);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 5px 12px;
       border-radius: 999px;
-      padding: 4px 6px 4px 14px;
-      width: 280px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      margin-bottom: 12px;
     }
-    .search-pill input {
-      border: 0;
-      background: transparent;
-      color: var(--text);
-      font-size: 0.85rem;
-      width: 100%;
-      outline: none;
+    .hero-card h2 {
+      font-size: 1.95rem;
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
     }
-    .search-pill button {
-      border: 0;
-      background: var(--panel);
-      color: var(--text);
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      cursor: pointer;
-      font-weight: 700;
-    }
+    .hero-card h2 em { font-style: italic; font-weight: 500; font-family: Georgia, serif; }
+    .hero-desc { font-size: 0.8rem; opacity: 0.84; margin-bottom: 16px; line-height: 1.4; }
 
-    .theme-switch {
-      border: 1px solid var(--border);
-      background: var(--card);
+    .hero-stats { display: flex; gap: 20px; margin-bottom: 18px; flex-wrap: wrap; }
+    .hero-stats strong { display: block; font-size: 1.35rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .hero-stats span { font-size: 0.7rem; opacity: 0.76; }
+
+    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-white {
+      border: 0;
+      background: #fff;
+      color: #5e172c;
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 9px 16px;
       border-radius: 999px;
-      padding: 4px 8px;
       cursor: pointer;
-      font-size: 0.78rem;
-      color: var(--text);
-      font-weight: 700;
     }
-
-    .btn-sync {
-      border: 0;
-      background: var(--accent);
+    .btn-ghost {
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.12);
       color: #fff;
       font-weight: 700;
-      font-size: 0.82rem;
-      padding: 9px 14px;
+      font-size: 0.8rem;
+      padding: 9px 16px;
       border-radius: 999px;
       cursor: pointer;
-      transition: transform 0.15s var(--ease);
-    }
-    .btn-sync:active { transform: scale(0.96); }
-
-    .content { padding: 0 24px 28px; display: flex; flex-direction: column; gap: 16px; }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px 18px;
-      box-shadow: 0 6px 18px rgba(27, 45, 56, 0.04);
     }
 
-    .overview-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
-    }
-    .overview-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      font-size: 0.92rem;
-      font-weight: 700;
-    }
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
-      gap: 12px;
-    }
-    .kpi-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      cursor: pointer;
-      transition: transform 0.18s var(--ease), border-color 0.18s ease;
-    }
-    .kpi-card:hover { transform: translateY(-2px); border-color: var(--accent); }
-    .kpi-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 10px;
+    /* Circular Progress Ring */
+    .ring-wrap { display: grid; place-items: center; }
+    .ring {
+      width: 146px;
+      height: 146px;
+      border-radius: 50%;
+      background: conic-gradient(#ffffff var(--pct, 0%), rgba(255, 255, 255, 0.2) 0);
       display: grid;
       place-items: center;
-      font-weight: 800;
-      background: var(--panel);
-      color: var(--accent);
-      flex-shrink: 0;
+      position: relative;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
     }
-    .kpi-val { font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
-    .kpi-lbl { font-size: 0.78rem; color: var(--muted); margin-top: 2px; font-weight: 600; }
-    .kpi-sub { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 7px; font-size: 0.7rem; font-weight: 700; }
-    .chip-ok { background: #dcfce7; color: #15803d; padding: 2px 7px; border-radius: 999px; }
-    .chip-loan { background: #fef3c7; color: #b45309; padding: 2px 7px; border-radius: 999px; }
+    .ring::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border-radius: 50%;
+      background: #7b223a;
+    }
+    .ring-text {
+      position: relative;
+      text-align: center;
+      z-index: 1;
+    }
+    .ring-text strong { display: block; font-size: 1.8rem; font-weight: 800; line-height: 1; }
+    .ring-text span { font-size: 0.72rem; opacity: 0.85; }
 
-    .mid-grid { display: grid; grid-template-columns: 220px 1.35fr 1fr; gap: 16px; }
-    .mid-grid h3 { font-size: 0.92rem; font-weight: 700; margin-bottom: 12px; }
+    /* Calendar / Live Schedule Panel */
+    .cal-card {
+      background: var(--card-glass);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .cal-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .cal-day { font-size: 2.3rem; font-weight: 800; color: #7a1c36; line-height: 1; }
+    [data-theme="dark"] .cal-day { color: #f19ab0; }
+    .cal-meta strong { display: block; font-size: 0.96rem; }
+    .cal-meta span { font-size: 0.76rem; color: var(--muted); }
 
-    .db-stat-big { text-align: center; padding: 12px 0; }
-    .db-stat-big strong { display: block; font-size: 2rem; font-weight: 800; color: var(--accent); }
-    .db-stat-big span { font-size: 0.78rem; color: var(--muted); }
+    .mini-week {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+      font-size: 0.72rem;
+    }
+    .mini-week div { padding: 6px 2px; border-radius: 10px; }
+    .mini-week small { display: block; opacity: 0.6; font-size: 0.62rem; }
+    .mini-week .today {
+      background: var(--hero-grad);
+      color: #fff;
+      font-weight: 800;
+      box-shadow: 0 6px 14px rgba(122, 28, 54, 0.35);
+    }
 
-    .stack-list { display: flex; flex-direction: column; gap: 12px; }
-    .stack-item .stack-top { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 5px; }
-    .stack-item .stack-top span { color: var(--muted); font-variant-numeric: tabular-nums; }
-    .stack-bar { height: 12px; border-radius: 999px; background: var(--panel); overflow: hidden; display: flex; }
-    .seg-avail { background: linear-gradient(90deg, var(--rail), var(--mint)); height: 100%; transition: width 0.65s var(--ease); }
-    .seg-loan { background: var(--warn); height: 100%; transition: width 0.65s var(--ease); }
+    .recent-loans { display: flex; flex-direction: column; gap: 8px; }
+    .loan-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid var(--card-border);
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+    }
+    [data-theme="dark"] .loan-item { background: rgba(255, 255, 255, 0.05); }
+    .loan-item strong { display: block; font-size: 0.8rem; }
+    .loan-item small { color: var(--muted); font-size: 0.7rem; }
+    .loan-tag {
+      margin-left: auto;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
 
-    .bar-row { margin-bottom: 10px; }
-    .bar-meta { display: flex; justify-content: space-between; font-size: 0.78rem; margin-bottom: 4px; }
-    .bar-track { height: 9px; background: var(--panel); border-radius: 999px; overflow: hidden; }
-    .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--rail), var(--mint)); border-radius: 999px; transition: width 0.65s var(--ease); }
+    /* 4 KPI Cards Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .kpi-card {
+      background: var(--card-glass);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 18px;
+      cursor: pointer;
+      transition: transform 0.2s var(--ease), box-shadow 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 140px;
+    }
+    .kpi-card:hover { transform: translateY(-3px); box-shadow: 0 14px 28px rgba(74, 24, 38, 0.12); }
+    .kpi-card.featured {
+      background: linear-gradient(135deg, #982b47 0%, #6d1830 100%);
+      color: #fff;
+      border-color: transparent;
+    }
+    .kpi-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .kpi-ico {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(122, 28, 54, 0.1);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 0.95rem;
+    }
+    .kpi-card.featured .kpi-ico { background: rgba(255, 255, 255, 0.2); color: #fff; }
+    .kpi-badge {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      color: var(--ok-txt);
+    }
+    .kpi-card.featured .kpi-badge { background: rgba(255, 255, 255, 0.22); color: #fff; }
+    .kpi-val { font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+    .kpi-lbl { font-size: 0.82rem; font-weight: 700; margin-top: 6px; }
+    .kpi-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+    .kpi-card.featured .kpi-sub { color: rgba(255, 255, 255, 0.82); }
 
+    /* Asset & History Card */
+    .glass-card {
+      background: var(--card-glass);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 20px;
+    }
     .list-toolbar {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
     .list-toolbar select {
-      border: 1px solid var(--border);
-      background: var(--panel);
+      border: 1px solid var(--card-border);
+      background: rgba(255, 255, 255, 0.75);
       color: var(--text);
-      border-radius: 8px;
-      padding: 7px 10px;
+      border-radius: 10px;
+      padding: 8px 12px;
       font-size: 0.82rem;
+      font-weight: 600;
     }
+    [data-theme="dark"] .list-toolbar select { background: #2c191f; color: #fff; }
 
-    .asset-rows { display: flex; flex-direction: column; gap: 8px; max-height: 450px; overflow-y: auto; }
+    .asset-rows { display: flex; flex-direction: column; gap: 8px; max-height: 440px; overflow-y: auto; padding-right: 4px; }
     .asset-row {
       display: grid;
-      grid-template-columns: 1.4fr 1fr 1fr auto 96px;
+      grid-template-columns: 1.5fr 1fr 1fr auto 96px;
       gap: 12px;
       align-items: center;
-      padding: 11px 14px;
-      border-radius: 10px;
-      background: var(--panel);
-      border: 1px solid transparent;
+      padding: 12px 15px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.58);
+      border: 1px solid var(--card-border);
       cursor: pointer;
       font-size: 0.84rem;
-      transition: border-color 0.16s ease, transform 0.16s ease;
+      transition: all 0.16s var(--ease);
     }
-    .asset-row:hover { border-color: var(--accent); transform: translateX(2px); }
-    .asset-row small { display: block; color: var(--muted); font-size: 0.73rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    [data-theme="dark"] .asset-row { background: rgba(255, 255, 255, 0.05); }
+    .asset-row:hover { border-color: var(--accent); transform: translateX(3px); }
+    .asset-row small { display: block; color: var(--muted); font-size: 0.72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* History Table */
     .table-wrap { overflow-x: auto; }
     table.hist-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
     table.hist-table th, table.hist-table td {
-      padding: 10px 12px;
+      padding: 11px 12px;
       text-align: left;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid rgba(122, 28, 54, 0.12);
       white-space: nowrap;
     }
     table.hist-table th {
-      font-size: 0.73rem;
+      font-size: 0.72rem;
       text-transform: uppercase;
       color: var(--muted);
-      background: var(--panel);
+      background: rgba(122, 28, 54, 0.06);
     }
-    table.hist-table tbody tr:hover { background: var(--panel); }
 
-    .pill { padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; text-align: center; display: inline-block; }
-    .pill.ok { background: #dcfce7; color: #15803d; }
-    .pill.loan { background: #fef3c7; color: #b45309; }
+    .pill { padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; display: inline-block; }
+    .pill.ok { background: var(--ok-bg); color: var(--ok-txt); }
+    .pill.loan { background: var(--warn-bg); color: var(--warn-txt); }
 
     .copy-mini {
-      border: 1px solid var(--border);
-      background: var(--card);
+      border: 1px solid var(--card-border);
+      background: rgba(255, 255, 255, 0.8);
       color: var(--text);
       border-radius: 8px;
-      padding: 5px 9px;
+      padding: 5px 10px;
       font-size: 0.72rem;
       font-weight: 700;
       cursor: pointer;
     }
 
+    /* Modal & Toast */
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(15, 29, 36, 0.55);
+      position: fixed; inset: 0; background: rgba(32, 12, 18, 0.55); backdrop-filter: blur(6px);
       display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60;
     }
     .modal-bg.open { display: flex; }
     .modal {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      width: 100%; max-width: 540px; padding: 20px;
+      background: var(--card-glass); backdrop-filter: blur(24px);
+      border: 1px solid var(--card-border); border-radius: 20px;
+      width: 100%; max-width: 540px; padding: 22px;
     }
     .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
-    .m-box { background: var(--panel); border-radius: 10px; padding: 10px 12px; }
+    .m-box { background: rgba(255, 255, 255, 0.6); border-radius: 12px; padding: 10px 12px; }
+    [data-theme="dark"] .m-box { background: rgba(255, 255, 255, 0.08); }
     .m-box small { display: block; color: var(--muted); font-size: 0.7rem; }
 
     .toast {
-      position: fixed; right: 22px; bottom: 22px; background: var(--rail-dark); color: #fff;
-      padding: 10px 15px; border-radius: 10px; font-size: 0.8rem; font-weight: 600;
+      position: fixed; right: 24px; bottom: 24px; background: #231418; color: #fff;
+      padding: 10px 16px; border-radius: 12px; font-size: 0.8rem; font-weight: 600;
       opacity: 0; transform: translateY(10px); transition: 0.22s var(--ease); pointer-events: none;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
 
     .hidden { display: none !important; }
-    footer { padding: 8px 24px 18px; text-align: right; font-size: 0.76rem; color: var(--muted); }
+    footer { text-align: right; font-size: 0.74rem; color: var(--muted); padding-top: 4px; }
 
-    @media (max-width: 1040px) { .mid-grid { grid-template-columns: 1fr; } }
-    @media (max-width: 780px) {
-      .shell { flex-direction: column; }
-      aside { width: 100%; padding: 14px; }
-      .nav { flex-direction: row; overflow-x: auto; margin-top: 10px; }
-      .nav-btn.active { border-radius: 999px; margin-left: 0; }
+    @media (max-width: 1120px) {
+      .hero-row { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 820px) {
+      .app-frame { flex-direction: column; }
+      aside { width: 100%; min-height: auto; position: static; }
+      .nav { flex-direction: row; overflow-x: auto; }
+      .hero-card { grid-template-columns: 1fr; text-align: left; }
       .asset-row { grid-template-columns: 1fr auto; }
       .asset-row > div:nth-child(2), .asset-row > div:nth-child(3) { display: none; }
     }
   </style>
 </head>
 <body>
-  <div class="shell">
+  <div class="app-frame">
+    <!-- Floating Glass Sidebar -->
     <aside>
-      <div class="profile">
-        <div class="avatar">ZR</div>
-        <strong>Zainol Rashid</strong>
-        <small>UMKB • DBKL</small>
+      <div class="brand">
+        <div class="brand-logo">UM</div>
+        <div>
+          <strong>UMKB DBKL</strong>
+          <small>Smart Inventory</small>
+        </div>
       </div>
+
+      <div class="side-search">
+        <input id="searchInput" type="search" placeholder="Cari aset / peminjam..." />
+        <span class="kbd">/</span>
+      </div>
+
+      <div class="nav-label">Menu Utama</div>
       <nav class="nav" id="sideNav">
         <button class="nav-btn active" data-view="DASHBOARD" data-cat="ALL"><span>Dashboard</span><span class="nav-badge" id="bAll">0</span></button>
         <button class="nav-btn" data-view="DASHBOARD" data-cat="Laptop"><span>Laptop</span><span class="nav-badge" id="bLaptop">0</span></button>
         <button class="nav-btn" data-view="DASHBOARD" data-cat="Router 5G"><span>Router 5G</span><span class="nav-badge" id="bRouter">0</span></button>
-        <button class="nav-btn" data-view="DASHBOARD" data-cat="eZpay"><span>eZpay</span><span class="nav-badge" id="bEzpay">0</span></button>
-        <button class="nav-btn" data-view="DASHBOARD" data-cat="DIPINJAM"><span>Dipinjam</span><span class="nav-badge" id="bLoan">0</span></button>
+        <button class="nav-btn" data-view="DASHBOARD" data-cat="eZpay"><span>Handheld eZpay</span><span class="nav-badge" id="bEzpay">0</span></button>
+        <button class="nav-btn" data-view="DASHBOARD" data-cat="DIPINJAM"><span>Sedang Dipinjam</span><span class="nav-badge" id="bLoan">0</span></button>
         <button class="nav-btn" data-view="HISTORY" data-cat="ALL"><span>Sejarah Pinjaman</span><span class="nav-badge" id="bHist">0</span></button>
       </nav>
+
       <div class="rail-foot">
-        <div>Sumber: 3 DB (Live)</div>
-        <div id="syncStamp">Menyambung...</div>
+        <div><span class="live-dot"></span>3 DB Aktif Disegerak</div>
+        <div id="syncStamp" style="opacity:0.78;margin-top:2px;">Menyambung...</div>
       </div>
     </aside>
 
+    <!-- Main Glass Workspace -->
     <div class="main">
       <header class="topbar">
         <div class="greet">
-          <h1>Welcome Zainol !</h1>
-          <p>Inventori &amp; sejarah pinjaman perkakasan UMKB masa nyata (auto-sync 30 saat)</p>
+          <h1 id="greetText">Selamat pagi, Zainol</h1>
+          <p id="greetSub">Memuat turun data masa nyata daripada 3 pangkalan data...</p>
         </div>
         <div class="top-actions">
-          <div class="search-pill">
-            <input id="searchInput" type="search" placeholder="Cari Terminal, S/N, Peminjam..." />
-            <button id="btnSearchFocus" title="Pintasan /">⌕</button>
-          </div>
-          <button class="theme-switch" id="btnTheme">☀ / ☾</button>
-          <button class="btn-sync" id="btnRefresh">↻ Sync DB</button>
+          <button class="pill-btn" id="btnTheme">☀ / ☾ Tema</button>
+          <button class="pill-btn dark" id="btnRefresh">↻ Sync DB</button>
         </div>
       </header>
 
-      <main class="content">
-        <div id="dashboardView">
-          <section class="overview-box" style="margin-bottom:16px;">
-            <div class="overview-head">
-              <span>Over View</span>
-              <span style="font-size:0.76rem;color:var(--muted);" id="pctLabel">0% tersedia</span>
+      <div id="dashboardView" style="display:flex;flex-direction:column;gap:18px;">
+        <!-- Hero Banner + Calendar Schedule Card -->
+        <section class="hero-row">
+          <div class="hero-card">
+            <div>
+              <div class="hero-pill">● 3 DB Live • Auto-Sync 30s</div>
+              <h2>Status <em>inventori</em> UMKB hari ini</h2>
+              <p class="hero-desc" id="heroDesc">Pemantauan langsung perkakasan Laptop, Router 5G dan Handheld eZpay bagi operasi DBKL.</p>
+              <div class="hero-stats">
+                <div><strong id="hTotal">0</strong><span>Jumlah Aset</span></div>
+                <div><strong id="hAvail">0</strong><span>Tersedia</span></div>
+                <div><strong id="hLoan">0</strong><span>Dipinjam</span></div>
+              </div>
+              <div class="hero-actions">
+                <button class="btn-white" id="btnJumpHistory">Lihat Sejarah ↗</button>
+                <button class="btn-ghost" id="btnJumpLoan">Aset Dipinjam</button>
+              </div>
             </div>
-            <div class="kpi-grid">
-              <div class="kpi-card" data-jump="ALL">
-                <div class="kpi-icon">▣</div>
-                <div>
-                  <div class="kpi-val" id="kTotal">0</div>
-                  <div class="kpi-lbl">Total Aset</div>
-                  <div class="kpi-sub">
-                    <span class="chip-ok" id="subAllAvail">0 Tersedia</span>
-                    <span class="chip-loan" id="subAllLoan">0 Dipinjam</span>
-                  </div>
-                </div>
-              </div>
-              <div class="kpi-card" data-jump="Laptop">
-                <div class="kpi-icon">💻</div>
-                <div>
-                  <div class="kpi-val" id="kLaptop">0</div>
-                  <div class="kpi-lbl">Laptop</div>
-                  <div class="kpi-sub">
-                    <span class="chip-ok" id="subLpAvail">0 Tersedia</span>
-                    <span class="chip-loan" id="subLpLoan">0 Dipinjam</span>
-                  </div>
-                </div>
-              </div>
-              <div class="kpi-card" data-jump="Router 5G">
-                <div class="kpi-icon">📡</div>
-                <div>
-                  <div class="kpi-val" id="kRouter">0</div>
-                  <div class="kpi-lbl">Router 5G</div>
-                  <div class="kpi-sub">
-                    <span class="chip-ok" id="subRtAvail">0 Tersedia</span>
-                    <span class="chip-loan" id="subRtLoan">0 Dipinjam</span>
-                  </div>
-                </div>
-              </div>
-              <div class="kpi-card" data-jump="eZpay">
-                <div class="kpi-icon">⚡</div>
-                <div>
-                  <div class="kpi-val" id="kEzpay">0</div>
-                  <div class="kpi-lbl">Handheld eZpay</div>
-                  <div class="kpi-sub">
-                    <span class="chip-ok" id="subEzAvail">0 Tersedia</span>
-                    <span class="chip-loan" id="subEzLoan">0 Dipinjam</span>
-                  </div>
+            <div class="ring-wrap">
+              <div class="ring" id="availRing" style="--pct:0%;">
+                <div class="ring-text">
+                  <strong id="pctLabel">0%</strong>
+                  <span>tersedia</span>
                 </div>
               </div>
             </div>
-          </section>
-
-          <section class="mid-grid" style="margin-bottom:16px;">
-            <div class="card">
-              <h3>Status DB</h3>
-              <div class="db-stat-big">
-                <strong id="dbCount">3/3</strong>
-                <span>DB Aktif Disegerak</span>
-              </div>
-            </div>
-
-            <div class="card">
-              <h3>Ketersediaan vs Pinjaman (Per DB)</h3>
-              <div class="stack-list" id="dbHealthList"></div>
-            </div>
-
-            <div class="card">
-              <h3>Pecahan Perkakasan</h3>
-              <div class="bar-row">
-                <div class="bar-meta"><span>Handheld eZpay</span><span id="mEz">0</span></div>
-                <div class="bar-track"><div class="bar-fill" id="bEz"></div></div>
-              </div>
-              <div class="bar-row">
-                <div class="bar-meta"><span>Router 5G</span><span id="mRt">0</span></div>
-                <div class="bar-track"><div class="bar-fill" id="bRt"></div></div>
-              </div>
-              <div class="bar-row">
-                <div class="bar-meta"><span>Laptop</span><span id="mLp">0</span></div>
-                <div class="bar-track"><div class="bar-fill" id="bLp"></div></div>
-              </div>
-            </div>
-          </section>
-
-          <section class="card">
-            <div class="list-toolbar">
-              <strong id="listTitle">Senarai Aset (Semua)</strong>
-              <select id="statusFilter">
-                <option value="ALL">Semua Status</option>
-                <option value="TERSEDIA">Tersedia</option>
-                <option value="DIPINJAM">Sedang Dipinjam</option>
-              </select>
-            </div>
-            <div class="asset-rows" id="assetRows"></div>
-          </section>
-        </div>
-
-        <section class="card hidden" id="historyView">
-          <div class="list-toolbar">
-            <strong>Rekod Sejarah Pinjaman (3 DB)</strong>
-            <select id="histCatFilter">
-              <option value="ALL">Semua Kategori</option>
-              <option value="Laptop">Laptop</option>
-              <option value="Router 5G">Router 5G</option>
-              <option value="eZpay">eZpay</option>
-            </select>
           </div>
-          <div class="table-wrap">
-            <table class="hist-table">
-              <thead>
-                <tr>
-                  <th>ID Rekod</th>
-                  <th>Kategori</th>
-                  <th>Peranti / ID</th>
-                  <th>Peminjam</th>
-                  <th>Jabatan / Unit</th>
-                  <th>Tarikh Pinjam</th>
-                  <th>Tarikh Pulang</th>
-                  <th>Status</th>
-                  <th>Tujuan / Ulasan</th>
-                </tr>
-              </thead>
-              <tbody id="historyBody"></tbody>
-            </table>
+
+          <div class="cal-card">
+            <div class="cal-head">
+              <div class="cal-day" id="calDay">19</div>
+              <div class="cal-meta">
+                <strong id="calWeekday">Sabtu</strong>
+                <span id="calMonthYear">Disember 2026</span>
+              </div>
+            </div>
+            <div class="mini-week" id="miniWeek"></div>
+            <div class="recent-loans" id="recentLoans">
+              <div class="loan-item"><small>Memuat rekod pinjaman terkini...</small></div>
+            </div>
           </div>
         </section>
-      </main>
+
+        <!-- 4 KPI Glass Cards -->
+        <section class="kpi-grid">
+          <div class="kpi-card" data-jump="ALL">
+            <div class="kpi-top">
+              <div class="kpi-ico">▣</div>
+              <span class="kpi-badge" id="subAllAvail">0 Tersedia</span>
+            </div>
+            <div>
+              <div class="kpi-val" id="kTotal">0</div>
+              <div class="kpi-lbl">Jumlah Keseluruhan</div>
+              <div class="kpi-sub" id="subAllLoan">0 sedang dipinjam</div>
+            </div>
+          </div>
+
+          <div class="kpi-card" data-jump="Laptop">
+            <div class="kpi-top">
+              <div class="kpi-ico">💻</div>
+              <span class="kpi-badge" id="subLpAvail">0 Tersedia</span>
+            </div>
+            <div>
+              <div class="kpi-val" id="kLaptop">0</div>
+              <div class="kpi-lbl">Laptop</div>
+              <div class="kpi-sub" id="subLpLoan">0 sedang dipinjam</div>
+            </div>
+          </div>
+
+          <div class="kpi-card featured" data-jump="eZpay">
+            <div class="kpi-top">
+              <div class="kpi-ico">⚡</div>
+              <span class="kpi-badge" id="subEzAvail">0 Tersedia</span>
+            </div>
+            <div>
+              <div class="kpi-val" id="kEzpay">0</div>
+              <div class="kpi-lbl">Handheld eZpay</div>
+              <div class="kpi-sub" id="subEzLoan">0 sedang dipinjam</div>
+            </div>
+          </div>
+
+          <div class="kpi-card" data-jump="Router 5G">
+            <div class="kpi-top">
+              <div class="kpi-ico">📡</div>
+              <span class="kpi-badge" id="subRtAvail">0 Tersedia</span>
+            </div>
+            <div>
+              <div class="kpi-val" id="kRouter">0</div>
+              <div class="kpi-lbl">Router 5G</div>
+              <div class="kpi-sub" id="subRtLoan">0 sedang dipinjam</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Asset List Glass Card -->
+        <section class="glass-card">
+          <div class="list-toolbar">
+            <strong id="listTitle">Senarai Aset (Semua)</strong>
+            <select id="statusFilter">
+              <option value="ALL">Semua Status</option>
+              <option value="TERSEDIA">Tersedia</option>
+              <option value="DIPINJAM">Sedang Dipinjam</option>
+            </select>
+          </div>
+          <div class="asset-rows" id="assetRows"></div>
+        </section>
+      </div>
+
+      <!-- History Table View -->
+      <section class="glass-card hidden" id="historyView">
+        <div class="list-toolbar">
+          <strong>Rekod Sejarah Pinjaman (3 DB)</strong>
+          <select id="histCatFilter">
+            <option value="ALL">Semua Kategori</option>
+            <option value="Laptop">Laptop</option>
+            <option value="Router 5G">Router 5G</option>
+            <option value="eZpay">eZpay</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table class="hist-table">
+            <thead>
+              <tr>
+                <th>ID Rekod</th>
+                <th>Kategori</th>
+                <th>Peranti / ID</th>
+                <th>Peminjam</th>
+                <th>Jabatan / Unit</th>
+                <th>Tarikh Pinjam</th>
+                <th>Tarikh Pulang</th>
+                <th>Status</th>
+                <th>Tujuan / Ulasan</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+      </section>
 
       <footer>create by JnolAi</footer>
     </div>
   </div>
 
+  <!-- Detail Modal -->
   <div class="modal-bg" id="modalBg">
     <div class="modal">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <h3 id="mTitle">Butiran Aset</h3>
-        <button class="btn-sync" id="btnClose">Tutup</button>
+        <button class="pill-btn dark" id="btnClose" style="padding:6px 14px;">Tutup</button>
       </div>
       <div class="modal-grid" id="mGrid"></div>
     </div>
@@ -574,6 +778,28 @@
 
     const val = (c) => (c && c.v !== null && c.v !== undefined ? String(c.v).trim() : "");
     const isLoaned = (s) => (s || "").toLowerCase().includes("pinjam");
+
+    function initHeaderAndCalendar() {
+      const now = new Date();
+      const hr = now.getHours();
+      const greet = hr < 12 ? "Selamat pagi" : hr < 18 ? "Selamat petang" : "Selamat malam";
+      document.getElementById("greetText").textContent = `${greet}, Zainol`;
+      document.getElementById("calDay").textContent = String(now.getDate()).padStart(2, "0");
+      document.getElementById("calWeekday").textContent = now.toLocaleDateString("ms-MY", { weekday: "long" });
+      document.getElementById("calMonthYear").textContent = now.toLocaleDateString("ms-MY", { month: "long", year: "numeric" });
+
+      const dayLabels = ["A", "I", "S", "R", "K", "J", "S"];
+      const start = new Date(now);
+      start.setDate(now.getDate() - 3);
+      let html = "";
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(start);
+        d.setDate(start.getDate() + i);
+        const isToday = d.toDateString() === now.toDateString();
+        html += `<div class="${isToday ? "today" : ""}"><small>${dayLabels[d.getDay()]}</small>${d.getDate()}</div>`;
+      }
+      document.getElementById("miniWeek").innerHTML = html;
+    }
 
     function toast(msg) {
       const el = document.getElementById("toast");
@@ -615,7 +841,6 @@
           status: val(c[2]) || "-", note: `${val(c[14])} ${val(c[20]) ? "• " + val(c[20]) : ""}`.trim()
         }));
     }
-
     function parseEzpayHistory(rows) {
       return rows.map(r => r.c || []).filter(c => val(c[0]) && val(c[0]).toUpperCase() !== "ID REKOD")
         .map(c => ({
@@ -624,7 +849,6 @@
           status: val(c[2]) || "-", note: `${val(c[14])} ${val(c[20]) ? "• " + val(c[20]) : ""}`.trim()
         }));
     }
-
     function parseRouterHistory(rows) {
       return rows.map(r => r.c || []).filter(c => val(c[0]) && val(c[0]).toUpperCase() !== "ID REKOD")
         .map(c => ({
@@ -644,19 +868,25 @@
       const all = calcCat(), lp = calcCat("Laptop"), rt = calcCat("Router 5G"), ez = calcCat("eZpay");
       const pctAvail = all.total ? Math.round((all.avail / all.total) * 100) : 0;
 
+      document.getElementById("greetSub").textContent = `${all.avail} aset sedia digunakan • ${all.loan} sedang dipinjam`;
+      document.getElementById("hTotal").textContent = all.total;
+      document.getElementById("hAvail").textContent = all.avail;
+      document.getElementById("hLoan").textContent = all.loan;
+      document.getElementById("pctLabel").textContent = `${pctAvail}%`;
+      document.getElementById("availRing").style.setProperty("--pct", `${pctAvail}%`);
+
       document.getElementById("kTotal").textContent = all.total;
       document.getElementById("subAllAvail").textContent = `${all.avail} Tersedia`;
-      document.getElementById("subAllLoan").textContent = `${all.loan} Dipinjam`;
+      document.getElementById("subAllLoan").textContent = `${all.loan} sedang dipinjam`;
       document.getElementById("kLaptop").textContent = lp.total;
       document.getElementById("subLpAvail").textContent = `${lp.avail} Tersedia`;
-      document.getElementById("subLpLoan").textContent = `${lp.loan} Dipinjam`;
+      document.getElementById("subLpLoan").textContent = `${lp.loan} sedang dipinjam`;
       document.getElementById("kRouter").textContent = rt.total;
       document.getElementById("subRtAvail").textContent = `${rt.avail} Tersedia`;
-      document.getElementById("subRtLoan").textContent = `${rt.loan} Dipinjam`;
+      document.getElementById("subRtLoan").textContent = `${rt.loan} sedang dipinjam`;
       document.getElementById("kEzpay").textContent = ez.total;
       document.getElementById("subEzAvail").textContent = `${ez.avail} Tersedia`;
-      document.getElementById("subEzLoan").textContent = `${ez.loan} Dipinjam`;
-      document.getElementById("pctLabel").textContent = `${pctAvail}% tersedia`;
+      document.getElementById("subEzLoan").textContent = `${ez.loan} sedang dipinjam`;
 
       document.getElementById("bAll").textContent = all.total;
       document.getElementById("bLaptop").textContent = lp.total;
@@ -665,24 +895,19 @@
       document.getElementById("bLoan").textContent = all.loan;
       document.getElementById("bHist").textContent = historyRows.length;
 
-      document.getElementById("dbHealthList").innerHTML = [["eZpay", ez], ["Router 5G", rt], ["Laptop", lp]].map(([cat, g]) => {
-        const avPct = g.total ? (g.avail / g.total) * 100 : 0;
-        const lPct = g.total ? (g.loan / g.total) * 100 : 0;
-        return `
-          <div class="stack-item">
-            <div class="stack-top"><strong>${cat}</strong><span>${g.avail} tersedia • ${g.loan} dipinjam</span></div>
-            <div class="stack-bar"><div class="seg-avail" style="width:${avPct}%"></div><div class="seg-loan" style="width:${lPct}%"></div></div>
-          </div>
-        `;
-      }).join("");
-
-      const maxCat = Math.max(lp.total, rt.total, ez.total, 1);
-      document.getElementById("mEz").textContent = ez.total;
-      document.getElementById("mRt").textContent = rt.total;
-      document.getElementById("mLp").textContent = lp.total;
-      document.getElementById("bEz").style.width = `${(ez.total / maxCat) * 100}%`;
-      document.getElementById("bRt").style.width = `${(rt.total / maxCat) * 100}%`;
-      document.getElementById("bLp").style.width = `${(lp.total / maxCat) * 100}%`;
+      // Render 3 latest loan items inside calendar panel
+      const latest = historyRows.slice(-3).reverse();
+      document.getElementById("recentLoans").innerHTML = latest.length
+        ? latest.map(h => `
+            <div class="loan-item">
+              <div>
+                <strong>${h.device}</strong>
+                <small>${h.borrower} • ${h.loanDate}</small>
+              </div>
+              <span class="loan-tag">${h.cat}</span>
+            </div>
+          `).join("")
+        : `<div class="loan-item"><small>Tiada rekod pinjaman terkini.</small></div>`;
     }
 
     function renderRows() {
@@ -788,11 +1013,12 @@
       if (btn) switchView(btn.dataset.view, btn.dataset.cat);
     });
     document.querySelectorAll(".kpi-card[data-jump]").forEach(c => c.addEventListener("click", () => switchView("DASHBOARD", c.dataset.jump)));
+    document.getElementById("btnJumpHistory").addEventListener("click", () => switchView("HISTORY", "ALL"));
+    document.getElementById("btnJumpLoan").addEventListener("click", () => switchView("DASHBOARD", "DIPINJAM"));
     document.getElementById("btnTheme").addEventListener("click", () => {
       const h = document.documentElement;
       h.dataset.theme = h.dataset.theme === "dark" ? "light" : "dark";
     });
-    document.getElementById("btnSearchFocus").addEventListener("click", () => document.getElementById("searchInput").focus());
     document.getElementById("searchInput").addEventListener("input", () => activeView === "DASHBOARD" ? renderRows() : renderHistory());
     document.getElementById("statusFilter").addEventListener("change", renderRows);
     document.getElementById("histCatFilter").addEventListener("change", renderHistory);
@@ -804,6 +1030,7 @@
       if (e.key === "Escape") document.getElementById("modalBg").classList.remove("open");
     });
 
+    initHeaderAndCalendar();
     loadData();
     setInterval(loadData, 30000);
   </script>
