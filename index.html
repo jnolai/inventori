@@ -783,7 +783,7 @@
       const now = new Date();
       const hr = now.getHours();
       const greet = hr < 12 ? "Selamat pagi" : hr < 18 ? "Selamat petang" : "Selamat malam";
-      document.getElementById("greetText").textContent = `${greet}, Zainol`;
+      document.getElementById("greetText").textContent = `${greet},`;
       document.getElementById("calDay").textContent = String(now.getDate()).padStart(2, "0");
       document.getElementById("calWeekday").textContent = now.toLocaleDateString("ms-MY", { weekday: "long" });
       document.getElementById("calMonthYear").textContent = now.toLocaleDateString("ms-MY", { month: "long", year: "numeric" });
